@@ -1,0 +1,9 @@
+.gradle/
+build/
+out/
+run/
+.idea/
+*.iml
+.vscode/
+verification/core-harness/build/
+verification/core-harness/.gradle/

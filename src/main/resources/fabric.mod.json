@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "phantom",
+  "version": "${version}",
+  "name": "PHANTOM Client",
+  "description": "Modular client platform: HUD, world tools, creative tools and permission-aware private server features.",
+  "authors": ["Meln"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.phantom.client.PhantomClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

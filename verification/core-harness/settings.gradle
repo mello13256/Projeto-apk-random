@@ -1,0 +1,4 @@
+// Standalone build that compiles and tests PHANTOM's game-independent core
+// (src/main/java) without Minecraft or Loom. It also proves that the core has
+// no Minecraft imports: any such import fails this compilation.
+rootProject.name = 'phantom-core-harness'
