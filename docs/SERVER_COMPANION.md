@@ -34,9 +34,21 @@ O servidor revalida a capability em **todo** pedido. O cliente só aplica um gra
 { "capabilities": {
     "phantom.movement.flight":        { "allow": "ops" },
     "phantom.utility.auto_tool":      { "allow": "everyone" },
-    "phantom.entities.through_walls": { "allow": ["Meln", "Joel"] } } }
+    "phantom.entities.through_walls": { "allow": ["Meln", "Joel"] },
+    "phantom.utility.auto_fish":      { "allow": "nobody" },
+    "phantom.inventory.sort":         { "allow": "everyone" } } }
 ```
 
-Comandos `/phantom reload` e `/phantom status`, permitidos só para ops (o console também pode).
+| Capability | Módulo | O que libera |
+|---|---|---|
+| `phantom.movement.flight` | Authorized Flight | voo aplicado pelo servidor |
+| `phantom.utility.auto_tool` | Auto Tool | troca automática para a melhor ferramenta |
+| `phantom.entities.through_walls` | Entity Awareness | entidades vistas através de paredes |
+| `phantom.utility.auto_fish` | Auto Fish | puxar e relançar a vara sozinho |
+| `phantom.inventory.sort` | Inventory Sort | botão Sort (move itens com cliques normais) |
+
+Servidores criados antes da 0.5.0 não têm as duas últimas linhas no arquivo e por isso as negam. Para liberar, adicione as linhas e rode `/phantom reload`.
+
+Comandos `/phantom reload` e `/phantom status`, permitidos para quem tem nível de permissão 2 (ops) e para o console. Desde a 0.5.0 a checagem usa o Fabric Permission API, então plugins de permissão podem conceder o nó `phantom:command/admin`.
 
 O Companion só remove o voo que ele mesmo concedeu. Jogadores no criativo ou espectador não são afetados.

@@ -45,7 +45,8 @@ import dev.phantom.net.PhantomPayloads;
  */
 public final class PhantomCompanion implements ModInitializer {
 	private static final Logger LOGGER = LoggerFactory.getLogger("PHANTOM Companion");
-	private static final List<String> KNOWN = List.of(AdvantageModules.FLIGHT, AdvantageModules.AUTO_TOOL, AdvantageModules.ENTITIES_THROUGH_WALLS);
+	private static final List<String> KNOWN = List.of(AdvantageModules.FLIGHT, AdvantageModules.AUTO_TOOL, AdvantageModules.ENTITIES_THROUGH_WALLS,
+			AdvantageModules.AUTO_FISH, AdvantageModules.INVENTORY_SORT);
 
 	private final Path configFile = FabricLoader.getInstance().getConfigDir().resolve("phantom-companion.json");
 	private final Set<UUID> phantomClients = ConcurrentHashMap.newKeySet();
