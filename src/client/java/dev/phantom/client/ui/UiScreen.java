@@ -78,7 +78,7 @@ public final class UiScreen extends Screen {
 		super.removed();
 	}
 
-	static KeyInput map(KeyEvent event) {
+	public static KeyInput map(KeyEvent event) {
 		int k = event.key();
 		Key key;
 

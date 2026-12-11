@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0-alpha] — 2026-12-11
+
+### Adicionado
+- **Inventory Search** (Inventory Intelligence, fase 4):
+  - barra de busca sobre inventário, baús e demais containers (o criativo fica de fora porque já tem busca própria)
+  - destaca os slots que batem, escurece o resto e mostra o total de itens
+  - sintaxe: palavras (nome ou id, sem diferenciar maiúsculas nem acentos), `@mod`, `-excluir`, `"frase"`
+  - Ctrl+F ou clique foca; botão direito limpa; ESC sai do campo; a busca é lembrada entre containers (opcional)
+  - puramente visual, não move itens
+- Access widener `phantom.classtweaker` (posição e tamanho do container).
+- Previews PNG da interface (`verification/core-harness`, tarefa `renderPreviews`).
+
+### Mudado
+- **Interface nova:** barra lateral de ícones, barra superior em pílula, cards com gradiente e cantos arredondados, glow nos itens ativos.
+  - Dashboard: gráfico de área do FPS, gauge de desempenho em gradiente, radar por departamento, checklist de módulos e 4 cards com sparkline.
+  - Widgets do kit redesenhados.
+  - Filtros de categoria com nomes curtos.
+
 ## [0.3.0-alpha] — 2026-12-11
 
 ### Adicionado

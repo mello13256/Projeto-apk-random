@@ -4,7 +4,7 @@
 - **TEST**: testes automatizados executados e passando.
 - **JOGO**: verificado rodando o Minecraft.
 
-Atualizado em 11/12/2026, build `0.3.0-alpha` (113 testes no núcleo).
+Atualizado em 11/12/2026, build `0.4.0-alpha` (118 testes no núcleo).
 
 ## Fase 1: Núcleo
 
@@ -103,11 +103,20 @@ Atualizado em 11/12/2026, build `0.3.0-alpha` (113 testes no núcleo).
 | Rodar workflow pela palette (atalhos) | ✅ | — | ❌ | |
 | Import/export de workflows | 🟡 | — | — | Via `workflows.json` |
 
+## Fase 4: Inventory Intelligence
+
+| Item | IMPL | TEST | JOGO | Notas |
+|---|:-:|:-:|:-:|---|
+| Busca com destaque de slots em containers | ✅ | ✅ | ❌ | Exceto criativo (tem busca própria) |
+| Sintaxe `@mod`, `-excluir`, `"frase"`, sem acentos | ✅ | ✅ | ❌ | |
+| Total de itens encontrados | ✅ | ✅ | ❌ | |
+| Ordenar/organizar automaticamente | ❌ | — | — | Planejado atrás de capability (move itens = automação) |
+| Busca por encantamento/lore (tooltip) | ❌ | — | — | API de tooltip não verificada |
+
 ## Ainda não iniciadas
 
 | Fase | Detalhe |
 |---|---|
-| Inventory Intelligence (4) | APIs de inventário e container já verificadas |
 | Building Suite (5) | |
 | Camera Studio e Replay (6) | |
 | Minimapa e mapa global (3) | |

@@ -20,6 +20,7 @@ loom {
 	// main   = game-independent core (no Minecraft imports; also verified by verification/core-harness)
 	// client = everything that touches Minecraft or Fabric API
 	splitEnvironmentSourceSets()
+	accessWidenerPath = file('src/main/resources/phantom.classtweaker')
 
 	mods {
 		"phantom" {

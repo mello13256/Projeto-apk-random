@@ -9,6 +9,7 @@
   ],
   "license": "All-Rights-Reserved",
   "environment": "*",
+  "accessWidener": "phantom.classtweaker",
   "entrypoints": {
     "main": [
       "dev.phantom.server.PhantomCompanion"

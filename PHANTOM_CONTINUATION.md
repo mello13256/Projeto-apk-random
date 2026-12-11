@@ -17,14 +17,13 @@
 | 3 World | 🟡 waypoints ok; falta minimapa e mapa global |
 | 9 Advantage | 🟡 3 ferramentas |
 | 14 Extensions | 🟡 sem extensão de exemplo |
-| 4 Inventory, 5 Building, 6 Camera/Replay | ❌ |
+| 4 Inventory | 🟡 busca pronta; falta ordenar (capability) e busca por tooltip |
+| 5 Building, 6 Camera/Replay | ❌ |
 
 ## Próximas ações (prioridade)
 
 1. Pedir ao Meln o resultado do checklist de jogo (README), incluindo o teste do Companion num servidor. Corrigir o que aparecer antes de avançar.
-2. Inventory Intelligence:
-   - Verificar `ScreenEvents.afterExtract`/`ScreenKeyboardEvents` do fabric-screen-api 0.169.3.
-   - Busca com destaque de slots em `AbstractContainerScreen` (campos `leftPos`, `topPos`, `menu.slots` já verificados).
+2. Inventory: ordenar atrás de capability `phantom.inventory.sort` (cliques via `gameMode.handleContainerInput`, verificar no dump); busca por tooltip.
 3. Minimapa: verificar `DynamicTexture`/`NativeImage`/`TextureManager` (já pedidos no dump4: `/tmp/dump4.txt` ou rodar de novo) e o blit de textura no `GuiGraphicsExtractor`.
 4. Combat Lab (estatísticas locais) e Auto Fish autorizado (verificar `FishingHook` no dump3).
 5. Building Suite, Camera Studio, Replay: exigem renderização no mundo; verificar a API de world render do Fabric 26.4 antes.
