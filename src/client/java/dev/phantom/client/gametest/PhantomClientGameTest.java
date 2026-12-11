@@ -105,6 +105,45 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 
 			context.runOnClient(mc -> PhantomClient.core().commands().execute("replay.stop"));
 			context.waitTicks(5);
+
+			// Performance phases: same walk with PHANTOM's modules off, at defaults, and all on.
+			java.util.Set<String> defaults = context.computeOnClient(mc -> {
+				java.util.Set<String> on = new java.util.HashSet<>();
+				PhantomClient.core().modules().modules().forEach(m -> {
+					if (m.isEnabled()) {
+						on.add(m.descriptor().id());
+					}
+				});
+				return on;
+			});
+			perfPhase(context, "all-off", mc -> PhantomClient.core().modules().modules().forEach(m -> PhantomClient.core().modules().disable(m.descriptor().id())));
+			perfPhase(context, "defaults", mc -> defaults.forEach(id -> PhantomClient.core().modules().enable(id)));
+			perfPhase(context, "all-on", mc -> PhantomClient.core().modules().modules().forEach(m -> PhantomClient.core().modules().enable(m.descriptor().id())));
+			context.waitTicks(5);
 		}
+	}
+
+	private static final org.slf4j.Logger PERF = org.slf4j.LoggerFactory.getLogger("PHANTOM-PERF");
+
+	/** Walks forward for 10 s with a given module set and logs FPS plus PHANTOM's own profiler entries. */
+	private static void perfPhase(ClientGameTestContext context, String name, java.util.function.Consumer<net.minecraft.client.Minecraft> setup) {
+		context.runOnClient(setup::accept);
+		context.runOnClient(mc -> PhantomClient.core().profiler().reset());
+		context.waitTicks(40);
+		context.getInput().holdKey(options -> options.keyUp);
+		int samples = 0;
+		long fpsSum = 0;
+
+		for (int i = 0; i < 10; i++) {
+			context.waitTicks(20);
+			fpsSum += context.computeOnClient(mc -> mc.getFps());
+			samples++;
+		}
+
+		context.getInput().releaseKey(options -> options.keyUp);
+		double fps = (double) fpsSum / samples;
+		PERF.info("phase {}: avg FPS {} ({} ms/frame)", name, String.format("%.1f", fps), String.format("%.2f", 1000 / Math.max(fps, 0.1)));
+		context.runOnClient(mc -> PhantomClient.core().profiler().entries().stream().limit(12)
+				.forEach(e -> PERF.info("phase {}: {} calls={} avg={}us total={}ms", name, e.owner(), e.calls(), String.format("%.1f", e.averageMicros()), e.totalNanos() / 1_000_000)));
 	}
 }

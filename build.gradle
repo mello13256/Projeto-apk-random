@@ -46,6 +46,8 @@ dependencies {
 tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	jvmArgs.add('-Dfabric.client.gametest')
 	jvmArgs.add('-Dfabric.client.gametest.disableNetworkSynchronizer=true')
+	// CPU profile of the whole run (Java Flight Recorder), analysed by the in-game test workflow.
+	jvmArgs.add('-XX:StartFlightRecording=filename=phantom.jfr,settings=profile,dumponexit=true')
 	useXVFB = true
 }
 

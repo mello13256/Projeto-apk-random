@@ -44,6 +44,14 @@ jobs:
           [ -n "$f" ] && grep -nE "PHANTOM|phantom|ERROR|Exception|Mixin|mixin|gametest|GameTest|screenshot" "$f" | grep -v "DEBUG" | tail -n 250 || echo "no log"
           find run -name 'crash-*.txt' -exec sh -c 'echo "== $1"; head -n 120 "$1"' _ {} \;
 
+      - name: Performance (PHANTOM-PERF log lines and JFR CPU profile)
+        if: always()
+        run: |
+          f=$(find run -name 'latest.log' | head -n 1)
+          [ -n "$f" ] && grep "PHANTOM-PERF" "$f" || true
+          j=$(find . -name 'phantom.jfr' | head -n 1)
+          [ -n "$j" ] && python3 .github/scripts/jfr_phantom.py "$j" || echo "no JFR file"
+
       - name: Publish screenshots
         if: always()
         run: |
