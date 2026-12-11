@@ -1,4 +1,3 @@
-com/mojang/renderpearl/api/
-com/mojang/blaze3d/systems/SamplerCache
-net/minecraft/client/gui/GuiPipeline
-RenderPipelines
+PreferredGraphicsApi
+GraphicsApi
+Backend

@@ -1,2 +1,3 @@
-net.minecraft.client.resources.MapTextureManager$MapInstance|.
-net.minecraft.client.gui.components.AbstractWidget|GuiPipeline|blitSprite|getstatic
+net.minecraft.client.Options|preferredGraphicsBackend|PreferredGraphicsApi|ldc
+net.minecraft.client.PreferredGraphicsApi|.
+net.minecraft.client.Minecraft|PreferredGraphicsApi|preferredGraphicsBackend|Backend|backend
