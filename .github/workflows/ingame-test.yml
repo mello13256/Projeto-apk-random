@@ -4,7 +4,7 @@ name: In-game test (real Minecraft client)
 # PhantomClientGameTest and publishes the screenshots to the `phantom-screens` branch.
 on:
   push:
-    branches: [phantom-build]
+    branches: [phantom-build, perf-baseline]
     paths: ['src/**', 'build.gradle', 'gradle.properties', '.github/workflows/ingame-test.yml']
   workflow_dispatch:
 
@@ -65,7 +65,7 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           echo "Screenshots from run ${{ github.run_id }} (commit ${{ github.sha }})" > README.md
           git add -A && git commit -qm "In-game screenshots ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phantom-screens
+          echo "baseline: screenshots not published"
 
       - uses: actions/upload-artifact@v4
         if: always()
