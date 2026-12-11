@@ -13,6 +13,8 @@ def projectRoot = file('../..')
 sourceSets {
 	main {
 		java.srcDirs = [new File(projectRoot, 'src/main/java')]
+		// Server Companion and payloads use Minecraft classes; they are compiled by the real build only.
+		java.exclude 'dev/phantom/server/**', 'dev/phantom/net/**'
 		resources.srcDirs = []
 	}
 	test {

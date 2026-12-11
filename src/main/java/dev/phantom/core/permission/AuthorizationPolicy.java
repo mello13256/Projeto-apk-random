@@ -23,6 +23,12 @@ import dev.phantom.core.module.ModuleManager;
  */
 public final class AuthorizationPolicy {
 	public static final String SINGLEPLAYER_SOURCE = "singleplayer";
+	public static final String COMPANION_PREFIX = "companion:";
+
+	/** Grant source id for a server's companion; tied to that server so it never carries over. */
+	public static String companionSource(String worldId) {
+		return COMPANION_PREFIX + worldId;
+	}
 
 	private final PermissionManager permissions;
 	private final ModuleManager modules;
@@ -50,10 +56,23 @@ public final class AuthorizationPolicy {
 	public void apply(GameContext context) {
 		if (context.environment() == GameContext.Environment.SINGLEPLAYER && allowInSingleplayer.getAsBoolean()) {
 			permissions.applyGrant(new CapabilityGrant(SINGLEPLAYER_SOURCE, declaredCapabilities()));
-		} else if (!context.inWorld() || !permissions.currentGrant().sourceId().startsWith("companion")) {
+		} else if (!context.inWorld() || !permissions.currentGrant().sourceId().equals(companionSource(context.worldId()))) {
 			// Leaving a world, or joining a server: start with nothing. The companion handshake applies its own grant.
 			permissions.revokeAll();
 		}
+	}
+
+	/**
+	 * Applies a grant received from the Phantom Server Companion of the server the player is on.
+	 * Ignored outside multiplayer, so a companion can never override singleplayer or menu state.
+	 */
+	public boolean applyCompanionGrant(GameContext context, Set<String> capabilities) {
+		if (context.environment() != GameContext.Environment.MULTIPLAYER) {
+			return false;
+		}
+
+		permissions.applyGrant(new CapabilityGrant(companionSource(context.worldId()), capabilities));
+		return true;
 	}
 
 	/** Union of every capability that any installed module declares. */

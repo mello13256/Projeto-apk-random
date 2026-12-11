@@ -73,6 +73,8 @@ public final class PhantomClient implements ClientModInitializer {
 		entityScanner = new dev.phantom.client.game.EntityScanner(core, observer, awareness);
 		autoTool = new dev.phantom.client.advantage.AutoToolController(autoToolModule);
 		BuiltinCommands.register(core, host);
+		dev.phantom.client.game.CompanionClient.register(core, FabricLoader.getInstance().getModContainer(MOD_ID)
+				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"));
 		registerKeyMappings();
 
 		GuiCanvas hudCanvas = new GuiCanvas(Minecraft.getInstance().font);

@@ -3,12 +3,19 @@
   "id": "phantom",
   "version": "${version}",
   "name": "PHANTOM Client",
-  "description": "Modular client platform: HUD, world tools, creative tools and permission-aware private server features.",
-  "authors": ["Meln"],
+  "description": "Modular client platform for Minecraft 26.4 with a built-in, optional Server Companion for owner-authorized features.",
+  "authors": [
+    "Meln"
+  ],
   "license": "All-Rights-Reserved",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
-    "client": ["dev.phantom.client.PhantomClient"]
+    "main": [
+      "dev.phantom.server.PhantomCompanion"
+    ],
+    "client": [
+      "dev.phantom.client.PhantomClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
