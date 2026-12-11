@@ -111,7 +111,8 @@ final class GuiTextures {
 		GpuTexture texture = device.createTexture("PHANTOM " + key, GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, width, height, 1, 1);
 		GpuTextureView view = device.createTextureView(texture);
 		GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(filter);
-		Identifier id = Identifier.fromNamespaceAndPath("phantom", "dynamic/" + key);
+		// Identifier paths allow only [a-z0-9/._-]; slot keys carry geometry such as "arc@9,10,22,22".
+		Identifier id = Identifier.fromNamespaceAndPath("phantom", "dynamic/" + key.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
 		Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(new TextureResources(texture, view, sampler)));
 		return new Slot(id, texture, new NativeImage(width, height, false), width, height, new long[1]);
 	}
