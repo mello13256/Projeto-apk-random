@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.3-beta] — 2026-12-11
+
+### Mudado
+- **Tipografia:** interface e HUD do PHANTOM usam a **Inter** (Medium no texto, SemiBold em títulos e números grandes). É uma fonte TrueType embutida no mod, licença SIL OFL (`licenses/Inter-OFL.txt`). Símbolos que a Inter não tem caem para a fonte do Minecraft. Para voltar à fonte pixelada: Settings > Modern font.
+- **Radar de departamentos:** os rótulos não saem mais do card.
+
 ## [0.5.2-beta] — 2026-12-11
 
 ### Adicionado

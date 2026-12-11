@@ -120,7 +120,14 @@ final class DashboardPage extends Container {
 			values[i] = mods.isEmpty() ? 0.05f : Math.max(0.12f, on / (float) mods.size());
 		}
 
-		double r = Math.min(w - 50, h - 14) / 2.0;
+		// Leave room for the widest label on both sides so labels stay inside the card.
+		int widest = 0;
+
+		for (ModuleCategory category : categories) {
+			widest = Math.max(widest, c.textWidth(category.shortName()));
+		}
+
+		double r = Math.max(10, Math.min((w - 2 * widest - 12) / 2.0, (h - 22) / 2.0));
 		double cx = x + w / 2.0;
 		double cy = y + h / 2.0;
 		Shapes.radar(c, cx, cy, r, values, Colors.withAlpha(ui.accent(), 0.55f), 0x22FFFFFF);
@@ -132,6 +139,7 @@ final class DashboardPage extends Container {
 			// Anchor labels away from the web: left of it on the left side, right of it on the right.
 			int lx = (int) Math.round(cx + ax * (r + 4)) - (ax < -0.3 ? c.textWidth(label) : ax > 0.3 ? 0 : c.textWidth(label) / 2);
 			int ly = (int) Math.round(cy + Math.sin(a) * (r + 6)) - 4;
+			lx = Math.max(x, Math.min(x + w - c.textWidth(label), lx));
 			c.text(label, lx, ly, PhantomTheme.textMuted(), false);
 		}
 	}
