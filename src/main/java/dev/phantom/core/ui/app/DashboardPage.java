@@ -127,12 +127,18 @@ final class DashboardPage extends Container {
 			widest = Math.max(widest, c.textWidth(category.shortName()));
 		}
 
-		double r = Math.max(10, Math.min((w - 2 * widest - 12) / 2.0, (h - 22) / 2.0));
+		double r = Math.min((w - 2 * widest - 12) / 2.0, (h - 22) / 2.0);
+		// Too small for readable labels around the web: draw the web alone, larger.
+		boolean labels = r >= 28;
+
+		if (!labels) {
+			r = Math.max(8, Math.min(w - 8, h - 6) / 2.0);
+		}
 		double cx = x + w / 2.0;
 		double cy = y + h / 2.0;
 		Shapes.radar(c, cx, cy, r, values, Colors.withAlpha(ui.accent(), 0.55f), 0x22FFFFFF);
 
-		for (int i = 0; i < values.length; i++) {
+		for (int i = 0; labels && i < values.length; i++) {
 			double a = Math.toRadians(-90 + 360.0 * i / values.length);
 			String label = categories.get(i).shortName();
 			double ax = Math.cos(a);
