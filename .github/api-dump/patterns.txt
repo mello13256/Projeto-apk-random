@@ -1,13 +1,9 @@
-# one regex per line, matched against class paths inside the Minecraft jar
-net/minecraft/client/input/
-net/minecraft/client/gui/components/EditBox
-net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
-net/minecraft/client/gui/screens/TitleScreen
-net/minecraft/world/level/material/MapColor
-net/minecraft/client/renderer/texture/DynamicTexture
-com/mojang/blaze3d/platform/NativeImage
-net/minecraft/client/multiplayer/ServerData
-net/minecraft/client/multiplayer/ClientLevel
-net/minecraft/client/Camera
-net/minecraft/client/gui/render/
-net/minecraft/client/renderer/RenderPipelines
+net/minecraft/world/entity/MobCategory
+net/minecraft/world/level/levelgen/Heightmap
+net/minecraft/client/server/IntegratedServer
+net/minecraft/world/level/storage/WorldData
+net/minecraft/world/entity/player/Abilities
+net/minecraft/world/entity/player/Inventory
+net/minecraft/world/level/GameType
+net/minecraft/world/inventory/Slot$
+net/minecraft/world/inventory/ClickType
