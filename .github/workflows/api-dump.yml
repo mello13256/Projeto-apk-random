@@ -46,5 +46,5 @@ jobs:
           [ -f .github/api-dump/code.txt ] || exit 0
           grep -v '^#' .github/api-dump/code.txt | while IFS='|' read -r c re; do
             echo "=================== CODE $c"
-            javap -c -p -cp "$MC" "$c" 2>&1 | grep -nE "^  [a-z].*\\(|$re" | grep -E "$re" | head -n 200
+            javap -c -p -cp "$MC" "$c" 2>&1 | grep -nE "^  [a-z].*\\(|$re" | grep -E "$re" | head -n 400
           done
