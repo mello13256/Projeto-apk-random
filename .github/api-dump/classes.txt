@@ -1,3 +1,3 @@
-net.minecraft.client.PreferredGraphicsApi
-com.mojang.renderpearl.api.device.GpuDevice
-net.minecraft.client.Options
+com.mojang.renderpearl.api.device.DeviceInfo
+com.mojang.blaze3d.systems.RenderSystem
+com.mojang.renderpearl.api.device.GpuBackend
