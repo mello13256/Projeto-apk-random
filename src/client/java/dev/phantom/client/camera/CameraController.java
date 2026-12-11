@@ -41,7 +41,7 @@ public final class CameraController {
 	}
 
 	public void tick(Minecraft mc) {
-		module.setZooming(module.isEnabled() && zoomKey.isDown() && mc.screen == null && mc.player != null);
+		module.setZooming(module.isEnabled() && zoomKey.isDown() && mc.gui.screen() == null && mc.player != null);
 		PhantomHooks.setZoom(module.tick());
 
 		boolean wantSmooth = module.zooming() && module.cinematic.get();

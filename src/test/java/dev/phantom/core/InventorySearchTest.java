@@ -101,4 +101,37 @@ public class InventorySearchTest {
 		assertFalse(o.mouseClicked(100, 100, 0));
 		assertFalse(o.focused());
 	}
+
+	@Test
+	public void tooltipDetailsAreSearchable() {
+		ItemInfo book = new ItemInfo("Enchanted Book", "minecraft:enchanted_book", 1, "Sharpness V");
+		assertTrue(ItemQuery.parse("sharpness").matches(book));
+		assertFalse(ItemQuery.parse("sharpness").matches(SWORD));
+	}
+
+	@Test
+	public void sortPlannerConvergesToGroupedOrder() {
+		java.util.List<dev.phantom.core.inventory.SortPlanner.Content> slots = new java.util.ArrayList<>();
+		String[] ids = {"", "minecraft:stone", "minecraft:dirt", "", "minecraft:stone", "minecraft:apple", "minecraft:dirt", ""};
+		int[] counts = {0, 10, 64, 0, 64, 3, 5, 0};
+
+		for (int i = 0; i < ids.length; i++) {
+			slots.add(new dev.phantom.core.inventory.SortPlanner.Content(ids[i], counts[i]));
+		}
+
+		int moves = 0;
+		dev.phantom.core.inventory.SortPlanner.Swap swap;
+
+		while ((swap = dev.phantom.core.inventory.SortPlanner.next(slots)) != null) {
+			slots = dev.phantom.core.inventory.SortPlanner.apply(slots, swap);
+			assertTrue("bounded number of swaps", ++moves <= ids.length);
+		}
+
+		assertEquals("minecraft:apple", slots.get(0).id());
+		assertEquals("minecraft:dirt", slots.get(1).id());
+		assertEquals(64, slots.get(1).count());
+		assertEquals("minecraft:stone", slots.get(3).id());
+		assertEquals(64, slots.get(3).count());
+		assertTrue(slots.get(5).empty() && slots.get(7).empty());
+	}
 }

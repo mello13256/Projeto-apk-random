@@ -89,6 +89,8 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(pathModule);
 		var inventorySearch = new dev.phantom.modules.inventory.InventorySearchModule();
 		core.registerModule(inventorySearch);
+		var inventorySort = new dev.phantom.modules.inventory.InventorySortModule();
+		core.registerModule(inventorySort);
 		core.services().register(dev.phantom.core.advantage.AbilityBridge.class, new dev.phantom.client.advantage.ClientAbilityBridge());
 
 		core.start(ExtensionDiscovery.discover(logger));
@@ -98,7 +100,7 @@ public final class PhantomClient implements ClientModInitializer {
 		entityScanner = new dev.phantom.client.game.EntityScanner(core, observer, awareness);
 		autoTool = new dev.phantom.client.advantage.AutoToolController(autoToolModule);
 		BuiltinCommands.register(core, host);
-		dev.phantom.client.inventory.InventorySearchController.register(core, inventorySearch);
+		dev.phantom.client.inventory.InventorySearchController.register(core, inventorySearch, inventorySort);
 		mapSampler = new dev.phantom.client.map.MapSampler(core.worldMap(), minimap);
 		chunkScanner = new dev.phantom.client.world.ChunkScanner(chunkDiagnostics);
 		dev.phantom.client.world.BuildingController.register(core, building);

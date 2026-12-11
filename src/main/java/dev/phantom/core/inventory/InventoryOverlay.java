@@ -40,6 +40,21 @@ public final class InventoryOverlay {
 		boolean showTotals();
 	}
 
+	private java.util.function.BooleanSupplier sortAvailable = () -> false;
+	private java.util.function.BooleanSupplier sorting = () -> false;
+	private Runnable onSort = () -> { };
+	private int sortX;
+
+	/** Shows a Sort button while {@code available} is true. */
+	public InventoryOverlay sortButton(java.util.function.BooleanSupplier available, java.util.function.BooleanSupplier running, Runnable action) {
+		this.sortAvailable = available;
+		this.sorting = running;
+		this.onSort = action;
+		return this;
+	}
+
+	static final int SORT_WIDTH = 30;
+
 	public InventoryOverlay(IntSupplier accent, String initialQuery, Settings settings) {
 		this.ui = new UiContext(accent, () -> true);
 		this.settings = settings;
@@ -73,7 +88,9 @@ public final class InventoryOverlay {
 		barW = Math.max(80, imageWidth);
 		barX = left;
 		barY = top - BAR_HEIGHT - 3 >= 0 ? top - BAR_HEIGHT - 3 : Math.min(screenHeight - BAR_HEIGHT, top + imageHeight + 3);
-		field.bounds(barX, barY, barW - (settings.showTotals() ? 44 : 0), BAR_HEIGHT);
+		int sortSpace = sortAvailable.getAsBoolean() ? SORT_WIDTH + 4 : 0;
+		sortX = barX + barW - SORT_WIDTH;
+		field.bounds(barX, barY, barW - (settings.showTotals() ? 44 : 0) - sortSpace, BAR_HEIGHT);
 	}
 
 	public void render(Canvas canvas, List<SlotView> slots, double mouseX, double mouseY, long nowNanos) {
@@ -99,8 +116,18 @@ public final class InventoryOverlay {
 
 		field.render(canvas, ui);
 
+		boolean sortShown = sortAvailable.getAsBoolean();
+
+		if (sortShown) {
+			boolean hover = mouseX >= sortX && mouseX < sortX + SORT_WIDTH && mouseY >= barY && mouseY < barY + BAR_HEIGHT;
+			boolean running = sorting.getAsBoolean();
+			Shapes.roundRect(canvas, sortX, barY, SORT_WIDTH, BAR_HEIGHT, 3, running ? ui.accent() : hover ? PhantomTheme.surfaceRaised() : PhantomTheme.surface());
+			String label = running ? "···" : "Sort";
+			canvas.text(label, sortX + (SORT_WIDTH - canvas.textWidth(label)) / 2, barY + (BAR_HEIGHT - canvas.lineHeight()) / 2 + 1, PhantomTheme.text(), false);
+		}
+
 		if (settings.showTotals()) {
-			int px = barX + barW - 40;
+			int px = barX + barW - 40 - (sortShown ? SORT_WIDTH + 4 : 0);
 			Shapes.roundRect(canvas, px, barY, 40, BAR_HEIGHT, 3, query.isEmpty() ? PhantomTheme.surface() : Colors.withAlpha(ui.accent(), 0.85f));
 			String label = query.isEmpty() ? "—" : matchedItems > 999 ? "999+" : Integer.toString(matchedItems);
 			canvas.text(label, px + 20 - canvas.textWidth(label) / 2, barY + (BAR_HEIGHT - canvas.lineHeight()) / 2 + 1, PhantomTheme.text(), false);
@@ -109,6 +136,14 @@ public final class InventoryOverlay {
 
 	/** @return true when the click landed on the bar (and must not reach the container). */
 	public boolean mouseClicked(double mx, double my, int button) {
+		if (sortAvailable.getAsBoolean() && mx >= sortX && mx < sortX + SORT_WIDTH && my >= barY && my < barY + BAR_HEIGHT) {
+			if (button == 0 && !sorting.getAsBoolean()) {
+				onSort.run();
+			}
+
+			return true;
+		}
+
 		if (field.contains(mx, my)) {
 			if (button == 1) {
 				field.setText("");

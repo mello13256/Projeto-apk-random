@@ -39,7 +39,7 @@ public final class AutoFishController {
 	public void tick(Minecraft mc) {
 		tick++;
 
-		if (!module.isEnabled() || mc.player == null || mc.gameMode == null || mc.screen != null) {
+		if (!module.isEnabled() || mc.player == null || mc.gameMode == null || mc.gui.screen() != null) {
 			reset();
 			recastAt = -1;
 			return;

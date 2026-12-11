@@ -9,7 +9,7 @@ import java.util.Locale;
  * Search expression for inventory slots.
  *
  * <ul>
- *   <li>{@code dia sword} – every word must appear in the display name or the registry id</li>
+ *   <li>{@code dia sword} – every word must appear in the display name, the registry id or the tooltip</li>
  *   <li>{@code @create} – items whose id namespace starts with {@code create}</li>
  *   <li>{@code -wood} – excludes items matching {@code wood}</li>
  *   <li>{@code "oak log"} – quoted phrase matched as a whole</li>
@@ -104,7 +104,7 @@ public final class ItemQuery {
 			return false;
 		}
 
-		String haystack = normalize(item.name()) + "\n" + normalize(item.id());
+		String haystack = normalize(item.name()) + "\n" + normalize(item.id()) + "\n" + normalize(item.details());
 
 		for (String word : include) {
 			if (!haystack.contains(word)) {
