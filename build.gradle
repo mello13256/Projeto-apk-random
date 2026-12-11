@@ -13,6 +13,7 @@ base {
 
 repositories {
 	// Loom adds the Fabric and Mojang repositories itself.
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 	mavenCentral()
 }
 
