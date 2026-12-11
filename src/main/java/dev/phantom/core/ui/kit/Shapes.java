@@ -99,34 +99,57 @@ public final class Shapes {
 
 	/** Filled circle. */
 	public static void circle(Canvas c, double cx, double cy, double radius, int color) {
+		if (radius >= 12) {
+			bigCircle(c, cx, cy, radius, color);
+			return;
+		}
+
 		int fcx = f(cx);
 		int fcy = f(cy);
 		int r = Math.max(1, f(radius));
 		c.pushScale(1f / FINE);
 
-		// Rows with the same width are merged into one rectangle: a big circle costs far fewer fills.
-		int runStart = -r;
-		int runHalf = -1;
-
-		for (int dy = -r; dy <= r; dy++) {
-			int half = -1;
-
-			if (dy < r) {
-				double yy = dy + 0.5;
-				half = (int) Math.round(Math.sqrt(Math.max(0, r * r - yy * yy)));
-			}
-
-			if (half != runHalf) {
-				if (runHalf > 0) {
-					c.fill(fcx - runHalf, fcy + runStart, fcx + runHalf, fcy + dy, color);
-				}
-
-				runStart = dy;
-				runHalf = half;
-			}
+		for (int dy = -r; dy < r; dy++) {
+			double yy = dy + 0.5;
+			int half = (int) Math.round(Math.sqrt(Math.max(0, r * r - yy * yy)));
+			c.fill(fcx - half, fcy + dy, fcx + half, fcy + dy + 1, color);
 		}
 
 		c.popScale();
+	}
+
+	/**
+	 * Large circles (minimap) at whole-pixel rows, with equal rows merged into one rectangle. Whole pixels keep
+	 * merged rectangles on pixel boundaries; at 1/4-pixel coordinates the GPU leaves visible seams between them.
+	 */
+	private static void bigCircle(Canvas c, double cx, double cy, double radius, int color) {
+		int top = (int) Math.floor(cy - radius);
+		int bottom = (int) Math.ceil(cy + radius);
+		int runStart = top;
+		int runL = 0;
+		int runR = -1;
+
+		for (int y = top; y <= bottom; y++) {
+			int l = 0;
+			int r = -1;
+
+			if (y < bottom) {
+				double dy = y + 0.5 - cy;
+				double half = Math.sqrt(Math.max(0, radius * radius - dy * dy));
+				l = (int) Math.round(cx - half);
+				r = (int) Math.round(cx + half);
+			}
+
+			if (l != runL || r != runR) {
+				if (runR > runL) {
+					c.fill(runL, runStart, runR, y, color);
+				}
+
+				runStart = y;
+				runL = l;
+				runR = r;
+			}
+		}
 	}
 
 	/** Full ring (circle outline of a given thickness). */
