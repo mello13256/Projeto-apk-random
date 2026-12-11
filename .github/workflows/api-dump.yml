@@ -39,5 +39,5 @@ jobs:
         run: |
           for c in $(grep -v '^#' .github/api-dump/classes.txt); do
             echo "=================== $c"
-            javap -protected -cp "$MC" "$c" 2>&1 | head -n 400
+            javap -protected -cp "$MC" "$c" 2>&1 | head -n 1200
           done

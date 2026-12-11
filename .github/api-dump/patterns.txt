@@ -1,3 +1,2 @@
-net/minecraft/server/permissions/
-net/minecraft/server/players/NameAndId
-net/minecraft/server/players/ServerOpList
+net/minecraft/gizmos/
+net/minecraft/client/Screenshot
