@@ -18,6 +18,9 @@ import dev.phantom.core.util.FrameCounter;
 public final class GameTracker {
 	private final PhantomCore core;
 	private final FrameCounter frames = new FrameCounter();
+	private int lastBiomeX = Integer.MIN_VALUE;
+	private int lastBiomeY;
+	private int lastBiomeZ;
 
 	public GameTracker(PhantomCore core) {
 		this.core = core;
@@ -74,5 +77,16 @@ public final class GameTracker {
 		game.dimension = ctx.dimension();
 		game.gameMode = ctx.gameMode();
 		game.entityCount = mc.level.getEntityCount();
+		var info = mc.getConnection() != null ? mc.getConnection().getPlayerInfo(player.getUUID()) : null;
+		game.pingMillis = mc.hasSingleplayerServer() || info == null ? -1 : info.getLatency();
+
+		// Biome lookup is a map read; refresh only when the block position changes.
+		if (pos.getX() != lastBiomeX || pos.getY() != lastBiomeY || pos.getZ() != lastBiomeZ) {
+			lastBiomeX = pos.getX();
+			lastBiomeY = pos.getY();
+			lastBiomeZ = pos.getZ();
+			String name = mc.level.getBiome(pos).getRegisteredName();
+			game.biome = name.startsWith("minecraft:") ? name.substring(10) : name;
+		}
 	}
 }

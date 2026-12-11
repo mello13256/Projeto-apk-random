@@ -14,6 +14,7 @@ public final class AppState {
 	public enum Page {
 		DASHBOARD("Dashboard"),
 		MODULES("Modules"),
+		WORLD("World"),
 		PERFORMANCE("Performance"),
 		PROFILES("Profiles"),
 		EXTENSIONS("Extensions"),

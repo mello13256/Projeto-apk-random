@@ -26,6 +26,9 @@ public final class BuiltinCommands {
 		core.commands().register(new Command("performance.report", "Save performance report", "Performance", List.of("fps", "lag", "stutter"),
 				() -> dev.phantom.core.ui.app.PhantomApp.savePerformanceReport(core), null));
 
+		core.commands().register(new Command("waypoint.add_here", "Add waypoint here", "World", List.of("mark", "location", "save position"),
+				() -> dev.phantom.core.ui.app.PhantomApp.addWaypointHere(core), () -> core.waypoints().isLoaded()));
+
 		core.commands().addProvider(() -> {
 			List<Command> commands = new ArrayList<>();
 
@@ -39,6 +42,11 @@ public final class BuiltinCommands {
 			for (String profile : core.profiles().profiles()) {
 				commands.add(new Command("profile.switch." + profile, "Switch profile: " + profile, "Profiles", List.of("profile " + profile),
 						() -> core.profiles().switchTo(profile), () -> !profile.equals(core.profiles().active())));
+			}
+
+			for (var waypoint : core.waypoints().all()) {
+				commands.add(new Command("waypoint.toggle." + waypoint.id(), (waypoint.visible() ? "Hide waypoint: " : "Show waypoint: ") + waypoint.name(), "World",
+						List.of("waypoint " + waypoint.name()), () -> core.waypoints().update(waypoint.withVisible(!waypoint.visible())), null));
 			}
 
 			return commands;

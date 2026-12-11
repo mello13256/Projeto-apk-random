@@ -44,6 +44,8 @@ public final class PhantomClient implements ClientModInitializer {
 	private static KeyMapping openKey;
 	private static KeyMapping paletteKey;
 	private static KeyMapping hudEditorKey;
+	private static dev.phantom.client.game.EntityScanner entityScanner;
+	private static dev.phantom.client.advantage.AutoToolController autoTool;
 
 	@Override
 	public void onInitializeClient() {
@@ -54,11 +56,22 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(new HudEssentialsModule());
 		core.registerModule(new NotificationsModule());
 		core.registerModule(new dev.phantom.modules.performance.PerformanceLabModule());
+		core.registerModule(new dev.phantom.modules.world.WaypointsModule());
+		var observer = new dev.phantom.modules.entities.EntityObserverModule();
+		var awareness = new dev.phantom.modules.advantage.EntityAwarenessModule();
+		var autoToolModule = new dev.phantom.modules.advantage.AutoToolModule();
+		core.registerModule(observer);
+		core.registerModule(awareness);
+		core.registerModule(autoToolModule);
+		core.registerModule(new dev.phantom.modules.advantage.FlightModule());
+		core.services().register(dev.phantom.core.advantage.AbilityBridge.class, new dev.phantom.client.advantage.ClientAbilityBridge());
 
 		core.start(ExtensionDiscovery.discover(logger));
 
 		host = new ClientHost(core, () -> paletteKey);
 		tracker = new GameTracker(core);
+		entityScanner = new dev.phantom.client.game.EntityScanner(core, observer, awareness);
+		autoTool = new dev.phantom.client.advantage.AutoToolController(autoToolModule);
 		BuiltinCommands.register(core, host);
 		registerKeyMappings();
 
@@ -81,6 +94,8 @@ public final class PhantomClient implements ClientModInitializer {
 
 	private static void onEndTick(Minecraft client) {
 		tracker.onClientTick(client);
+		entityScanner.tick(client);
+		autoTool.tick(client);
 		boolean free = client.gui.screen() == null;
 
 		while (openKey.consumeClick()) {

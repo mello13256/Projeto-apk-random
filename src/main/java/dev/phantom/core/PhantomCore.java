@@ -49,6 +49,7 @@ public final class PhantomCore {
 	private final ExtensionManager extensions;
 	private final HudManager hud;
 	private final AuthorizationPolicy authorization;
+	private final dev.phantom.core.world.WaypointStore waypoints;
 	private final dev.phantom.core.perf.Profiler profiler = new dev.phantom.core.perf.Profiler();
 	private final dev.phantom.core.perf.FrameTimeRecorder frameTimes = new dev.phantom.core.perf.FrameTimeRecorder(600);
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
@@ -67,6 +68,7 @@ public final class PhantomCore {
 		this.commands = new CommandRegistry(new JsonStore(configDir.resolve("palette.json"), logger), logger);
 		this.profiles = new ProfileManager(configDir.resolve("profiles"), config, events, notifications, logger);
 		this.hud = new HudManager(logger);
+		this.waypoints = new dev.phantom.core.world.WaypointStore(configDir.resolve("worlds"), events, logger);
 		this.authorization = new AuthorizationPolicy(events, permissions, modules, global.singleplayerAuthorization::get);
 		this.extensions = new ExtensionManager(new JsonStore(configDir.resolve("extensions.json"), logger), modules, events, notifications, commands, logger);
 
@@ -82,6 +84,8 @@ public final class PhantomCore {
 		services.register(ExtensionManager.class, extensions);
 		services.register(HudManager.class, hud);
 		services.register(AuthorizationPolicy.class, authorization);
+		services.register(dev.phantom.core.world.WaypointStore.class, waypoints);
+		services.register(dev.phantom.core.entity.EntityObservations.class, new dev.phantom.core.entity.EntityObservations());
 		services.register(dev.phantom.core.perf.Profiler.class, profiler);
 		services.register(dev.phantom.core.perf.FrameTimeRecorder.class, frameTimes);
 		hud.setProfiler(profiler);
@@ -194,6 +198,10 @@ public final class PhantomCore {
 
 	public dev.phantom.core.perf.FrameTimeRecorder frameTimes() {
 		return frameTimes;
+	}
+
+	public dev.phantom.core.world.WaypointStore waypoints() {
+		return waypoints;
 	}
 
 	public AuthorizationPolicy authorization() {

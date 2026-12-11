@@ -27,6 +27,7 @@ public final class PhantomApp extends UiRoot {
 	private final ExtensionsPage extensions;
 	private final SettingsPage settings;
 	private final PerformancePage performance;
+	private final WorldPage world;
 	private Canvas measure;
 	private int panelX;
 	private int panelY;
@@ -45,6 +46,7 @@ public final class PhantomApp extends UiRoot {
 		this.extensions = new ExtensionsPage(core, this);
 		this.settings = new SettingsPage(core);
 		this.performance = new PerformancePage(core);
+		this.world = new WorldPage(core, this);
 	}
 
 	public AppState state() {
@@ -97,6 +99,7 @@ public final class PhantomApp extends UiRoot {
 			case DASHBOARD -> add(dashboard).build(cx, cy, cw, ch);
 			case MODULES -> add(modules).build(cx, cy, cw, ch);
 			case PERFORMANCE -> add(performance).build(cx, cy, cw, ch);
+			case WORLD -> add(world).build(cx, cy, cw, ch);
 			case PROFILES -> add(profiles).build(cx, cy, cw, ch);
 			case EXTENSIONS -> add(extensions).build(cx, cy, cw, ch);
 			case SETTINGS -> add(settings).build(cx, cy, cw, ch);
@@ -143,6 +146,12 @@ public final class PhantomApp extends UiRoot {
 	/** Writes a performance report (also exposed as a palette command). */
 	public static void savePerformanceReport(PhantomCore core) {
 		PerformancePage.saveReport(core);
+	}
+
+	/** Adds a waypoint at the player's position (palette command). */
+	public static void addWaypointHere(PhantomCore core) {
+		dev.phantom.core.world.Waypoint w = WorldPage.addHere(core, null, PhantomTheme.SECONDARY);
+		core.notifications().info("Waypoint added", w.name() + " at " + w.x() + " " + w.y() + " " + w.z());
 	}
 
 	/** Called by the client when the screen closes. */
