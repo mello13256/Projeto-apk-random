@@ -303,7 +303,10 @@ public final class PhantomScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		this.extractBackground(graphics);
+		// The background (including the menu blur) is already extracted by
+		// Screen.extractRenderStateWithTooltipAndSubtitles before this method runs.
+		// Calling extractBackground here blurs twice and 26.4 throws
+		// "Can only blur once per frame" (verified in game, 2026-12-11).
 		float alpha = openAnimation.value(System.nanoTime());
 		int accent = core.global().accentColor.get();
 

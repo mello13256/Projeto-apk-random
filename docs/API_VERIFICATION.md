@@ -25,7 +25,7 @@ Regra do projeto: nenhuma API inventada. Cada símbolo do Minecraft/Fabric usado
 | `FabricLoader.getInstance().getConfigDir()` | PhantomClient | `Indigo.java` |
 | `client.player`, `player.blockPosition()`, `BlockPos.getX/Y/Z()`, `player.getYRot()` | HUD | vários usos |
 | `Screen(Component)`, `init()`, `width`, `height`, `font`, `onClose()` | PhantomScreen | `ChannelScreen` (testmod) |
-| `Screen.extractRenderState(GuiGraphicsExtractor)`, `extractBackground(...)` | PhantomScreen | `ChannelScreen` (testmod) |
+| `Screen.extractRenderState(GuiGraphicsExtractor)` | PhantomScreen | `ChannelScreen` (testmod). Não chamar `extractBackground` aqui: ver item 2 abaixo |
 | `Screen.addRenderableWidget(...)` (retorna o widget) | PhantomScreen | `ChannelScreen` (testmod) |
 | `Screen.rebuildWidgets()` | PhantomScreen | uso em fabric-api |
 | `Button.builder(Component, OnPress).pos().size().tooltip().build()` | PhantomScreen | `ChannelScreen` (testmod) |
@@ -37,7 +37,7 @@ Regra do projeto: nenhuma API inventada. Cada símbolo do Minecraft/Fabric usado
 ## Comportamentos assumidos que só o teste no jogo confirma
 
 1. O `HudElement` é extraído uma vez por frame enquanto o HUD está visível. A medição de FPS depende disso.
-2. Chamar `extractBackground` e depois `super.extractRenderState`, como faz o `ChannelScreen`, desenha o fundo uma vez só e os botões por cima do painel.
+2. ~~Chamar `extractBackground` dentro de `extractRenderState`, como faz o `ChannelScreen`.~~ **Refutado no jogo (11/12/2026):** o vanilla já chama `extractBackground` em `Screen.extractRenderStateWithTooltipAndSubtitles` antes de `extractRenderState`. Uma segunda chamada faz o 26.4 lançar `IllegalStateException: Can only blur once per frame`. Corrigido em 0.1.1.
 3. O `onClose()` é chamado ao apertar ESC (o config é salvo nele e também ao fechar o jogo).
 4. O caractere `>` e o texto ASCII aparecem corretamente na fonte padrão.
 

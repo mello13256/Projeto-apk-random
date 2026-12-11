@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.1-phase1] — 2026-12-11
+
+### Corrigido
+- Abrir a ClickGUI (Right Shift) crashava o jogo com `IllegalStateException: Can only blur once per frame`. A tela pedia um segundo desfoque de fundo no mesmo frame; agora usa só o que o vanilla já desenha.
+
+### Verificado no jogo (Prism Launcher, 26.4, Fabric API 0.169.3+26.4.1, Vulkan, Windows 11)
+- O mod carrega e o núcleo inicia (`PHANTOM core started: 1 module(s), config FRESH`).
+- O jogo entra em servidor multiplayer sem erro com o mod ativo.
+
 ## [0.1.0-phase1] — 2026-12-10
 
 ### Adicionado
