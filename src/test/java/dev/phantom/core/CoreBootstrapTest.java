@@ -56,7 +56,7 @@ public class CoreBootstrapTest {
 		core.start();
 
 		assertTrue(hud.isEnabled());
-		hud.corner.set(HudEssentialsModule.Corner.BOTTOM_RIGHT);
+		hud.backgroundOpacity.set(30.0);
 		core.shutdown();
 		assertFalse(hud.isEnabled());
 
@@ -64,7 +64,7 @@ public class CoreBootstrapTest {
 		HudEssentialsModule reloaded = new HudEssentialsModule();
 		again.registerModule(reloaded);
 		again.start();
-		assertEquals(HudEssentialsModule.Corner.BOTTOM_RIGHT, reloaded.corner.get());
+		assertEquals(30.0, reloaded.backgroundOpacity.get(), 0);
 	}
 
 	@Test

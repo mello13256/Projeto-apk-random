@@ -1,9 +1,2 @@
-net/minecraft/world/entity/MobCategory
-net/minecraft/world/level/levelgen/Heightmap
-net/minecraft/client/server/IntegratedServer
-net/minecraft/world/level/storage/WorldData
-net/minecraft/world/entity/player/Abilities
-net/minecraft/world/entity/player/Inventory
-net/minecraft/world/level/GameType
-net/minecraft/world/inventory/Slot$
-net/minecraft/world/inventory/ClickType
+net/minecraft/world/entity/projectile/FishingHook
+net/minecraft/client/multiplayer/PlayerInfo

@@ -27,6 +27,17 @@ public final class PhantomTheme {
 	public static final int SPACING = 6;
 	public static final int ROW_HEIGHT = 18;
 
+	private static volatile java.util.function.IntSupplier accentSource = () -> PRIMARY;
+
+	/** Current accent colour (user-customisable). Wired to the accent setting at startup. */
+	public static int accent() {
+		return accentSource.getAsInt();
+	}
+
+	public static void bindAccent(java.util.function.IntSupplier source) {
+		accentSource = source;
+	}
+
 	private PhantomTheme() {
 	}
 }

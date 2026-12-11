@@ -26,6 +26,7 @@ public final class CommandRegistry {
 	}
 
 	private final Map<String, Command> commands = new LinkedHashMap<>();
+	private final List<java.util.function.Supplier<List<Command>>> providers = new ArrayList<>();
 	private final Deque<String> history = new ArrayDeque<>();
 	private final Set<String> favourites = new LinkedHashSet<>();
 	private final JsonStore store;
@@ -59,8 +60,27 @@ public final class CommandRegistry {
 		}
 	}
 
+	/**
+	 * Adds commands computed on demand (e.g. one "Switch to profile X" per existing profile).
+	 * Evaluated on every search and execute, so they always reflect the current state.
+	 */
+	public void addProvider(java.util.function.Supplier<List<Command>> provider) {
+		providers.add(provider);
+	}
+
+	private List<Command> all() {
+		List<Command> all = new ArrayList<>(commands.values());
+
+		for (java.util.function.Supplier<List<Command>> provider : providers) {
+			all.addAll(provider.get());
+		}
+
+		return all;
+	}
+
 	public Optional<Command> find(String id) {
-		return Optional.ofNullable(commands.get(id));
+		Command direct = commands.get(id);
+		return direct != null ? Optional.of(direct) : all().stream().filter(c -> c.id().equals(id)).findFirst();
 	}
 
 	public int size() {
@@ -75,7 +95,7 @@ public final class CommandRegistry {
 		List<Match> results = new ArrayList<>();
 		List<String> recent = new ArrayList<>(history);
 
-		for (Command command : commands.values()) {
+		for (Command command : all()) {
 			if (!command.available().getAsBoolean()) {
 				continue;
 			}
@@ -110,7 +130,7 @@ public final class CommandRegistry {
 
 	/** Runs a command and records it in history. Exceptions are logged, never propagated to the UI. */
 	public boolean execute(String id) {
-		Command command = commands.get(id);
+		Command command = find(id).orElse(null);
 
 		if (command == null || !command.available().getAsBoolean()) {
 			return false;

@@ -53,6 +53,18 @@ public abstract class Module {
 		return settings.add(setting);
 	}
 
+	/**
+	 * Declares the persisted screen position of one HUD element owned by this module, as two hidden
+	 * settings holding fractions of the free screen space (0 = left/top, 1 = right/bottom).
+	 */
+	protected final dev.phantom.core.hud.HudAnchor hudAnchor(String id, double defaultX, double defaultY) {
+		dev.phantom.core.setting.NumberSetting x = addSetting(new dev.phantom.core.setting.NumberSetting(id + "_x", id + " X", "HUD position", defaultX, 0, 1, 0.0001));
+		dev.phantom.core.setting.NumberSetting y = addSetting(new dev.phantom.core.setting.NumberSetting(id + "_y", id + " Y", "HUD position", defaultY, 0, 1, 0.0001));
+		x.markHidden();
+		y.markHidden();
+		return new dev.phantom.core.hud.HudAnchor(x, y);
+	}
+
 	protected final ModuleContext context() {
 		if (context == null) {
 			throw new IllegalStateException("Module not initialized: " + id());

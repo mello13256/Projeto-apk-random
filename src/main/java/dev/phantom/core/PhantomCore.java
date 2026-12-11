@@ -14,6 +14,7 @@ import dev.phantom.core.config.LoadReport;
 import dev.phantom.core.context.ContextEngine;
 import dev.phantom.core.event.EventBus;
 import dev.phantom.core.extension.ExtensionManager;
+import dev.phantom.core.hud.HudManager;
 import dev.phantom.core.module.Module;
 import dev.phantom.core.module.ModuleManager;
 import dev.phantom.core.notify.NotificationCenter;
@@ -21,6 +22,7 @@ import dev.phantom.core.permission.PermissionManager;
 import dev.phantom.core.profile.ProfileManager;
 import dev.phantom.core.service.ServiceRegistry;
 import dev.phantom.core.storage.JsonStore;
+import dev.phantom.core.ui.PhantomTheme;
 
 /**
  * Composition root. Contains no Minecraft types, so the whole core boots and is tested
@@ -44,6 +46,7 @@ public final class PhantomCore {
 	private final CommandRegistry commands;
 	private final ProfileManager profiles;
 	private final ExtensionManager extensions;
+	private final HudManager hud;
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
 	private boolean started;
 
@@ -59,6 +62,7 @@ public final class PhantomCore {
 		this.notifications = new NotificationCenter(events, clock);
 		this.commands = new CommandRegistry(new JsonStore(configDir.resolve("palette.json"), logger), logger);
 		this.profiles = new ProfileManager(configDir.resolve("profiles"), config, events, notifications, logger);
+		this.hud = new HudManager(logger);
 		this.extensions = new ExtensionManager(new JsonStore(configDir.resolve("extensions.json"), logger), modules, events, notifications, commands, logger);
 
 		services.register(EventBus.class, events);
@@ -71,6 +75,8 @@ public final class PhantomCore {
 		services.register(CommandRegistry.class, commands);
 		services.register(ProfileManager.class, profiles);
 		services.register(ExtensionManager.class, extensions);
+		services.register(HudManager.class, hud);
+		PhantomTheme.bindAccent(global.accentColor::get);
 	}
 
 	public void registerModule(Module module) {
@@ -171,6 +177,10 @@ public final class PhantomCore {
 
 	public ExtensionManager extensions() {
 		return extensions;
+	}
+
+	public HudManager hud() {
+		return hud;
 	}
 
 	public CompatibilityManager compatibility() {

@@ -47,20 +47,20 @@ public class ProfileManagerTest {
 	@Test
 	public void switchingSnapshotsAndRestoresState() {
 		boot();
-		hud.corner.set(HudEssentialsModule.Corner.TOP_RIGHT);
+		hud.backgroundOpacity.set(20.0);
 		assertTrue(core.profiles().switchTo("building"));
 
 		// New profile starts as a copy; change it.
-		assertEquals(HudEssentialsModule.Corner.TOP_RIGHT, hud.corner.get());
-		hud.corner.set(HudEssentialsModule.Corner.BOTTOM_LEFT);
+		assertEquals(20.0, hud.backgroundOpacity.get(), 0);
+		hud.backgroundOpacity.set(90.0);
 		core.modules().disable(HudEssentialsModule.ID);
 
 		assertTrue(core.profiles().switchTo(ProfileManager.DEFAULT));
-		assertEquals(HudEssentialsModule.Corner.TOP_RIGHT, hud.corner.get());
+		assertEquals(20.0, hud.backgroundOpacity.get(), 0);
 		assertTrue(hud.isEnabled());
 
 		assertTrue(core.profiles().switchTo("building"));
-		assertEquals(HudEssentialsModule.Corner.BOTTOM_LEFT, hud.corner.get());
+		assertEquals(90.0, hud.backgroundOpacity.get(), 0);
 		assertFalse(hud.isEnabled());
 		assertTrue(core.profiles().profiles().containsAll(List.of("default", "building")));
 	}

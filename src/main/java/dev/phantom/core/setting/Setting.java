@@ -19,6 +19,7 @@ public abstract sealed class Setting<T> permits BooleanSetting, NumberSetting, E
 	private final String description;
 	private final T defaultValue;
 	private T value;
+	private boolean hidden;
 
 	protected Setting(String id, String name, String description, T defaultValue) {
 		if (id == null || !ID.matcher(id).matches()) {
@@ -50,6 +51,15 @@ public abstract sealed class Setting<T> permits BooleanSetting, NumberSetting, E
 
 	public final T defaultValue() {
 		return defaultValue;
+	}
+
+	/** Hidden settings are persisted (and captured by profiles) but not shown in settings screens. */
+	public final boolean hidden() {
+		return hidden;
+	}
+
+	public final void markHidden() {
+		this.hidden = true;
 	}
 
 	public final T get() {
