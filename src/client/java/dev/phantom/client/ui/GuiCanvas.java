@@ -66,12 +66,49 @@ public final class GuiCanvas implements Canvas {
 		graphics.fillGradient(x1, y1, x2, y2, a(topArgb), a(bottomArgb));
 	}
 
+	// ---- Typeface: Inter (SIL OFL, assets/phantom/font) through Minecraft's TrueType font provider, with the
+	// Minecraft font as fallback for symbols Inter does not have. Off: Minecraft's pixel font.
+
+	private static final net.minecraft.network.chat.Style UI = net.minecraft.network.chat.Style.EMPTY
+			.withFont(new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.fromNamespaceAndPath("phantom", "ui")));
+	private static final net.minecraft.network.chat.Style UI_BOLD = net.minecraft.network.chat.Style.EMPTY
+			.withFont(new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.fromNamespaceAndPath("phantom", "ui_bold")));
+	private static volatile java.util.function.BooleanSupplier modernFont = () -> true;
+
+	/** Styled text is built and measured once per string; the UI repeats the same strings every frame. */
+	private static final java.util.Map<String, net.minecraft.network.chat.Component> STYLED = lru(1024);
+	private static final java.util.Map<String, net.minecraft.network.chat.Component> STYLED_BOLD = lru(256);
+	private static final java.util.Map<String, Integer> WIDTHS = lru(2048);
+
+	private static <V> java.util.Map<String, V> lru(int max) {
+		return new java.util.LinkedHashMap<>(max, 0.75f, true) {
+			@Override
+			protected boolean removeEldestEntry(java.util.Map.Entry<String, V> eldest) {
+				return size() > max;
+			}
+		};
+	}
+
+	public static void useModernFont(java.util.function.BooleanSupplier enabled) {
+		modernFont = enabled;
+	}
+
+	private static net.minecraft.network.chat.Component styled(String text, boolean bold) {
+		return (bold ? STYLED_BOLD : STYLED).computeIfAbsent(text, t -> net.minecraft.network.chat.Component.literal(t).withStyle(bold ? UI_BOLD : UI));
+	}
+
 	@Override
 	public void text(String text, int x, int y, int argb, boolean shadow) {
 		int color = a(argb);
 
 		// Text with almost no alpha is skipped: the font renderer treats very low alpha as opaque.
-		if (Colors.alpha(color) > 8) {
+		if (Colors.alpha(color) <= 8) {
+			return;
+		}
+
+		if (modernFont.getAsBoolean()) {
+			graphics.text(font, styled(text, false), x, y, color, shadow);
+		} else {
 			graphics.text(font, text, x, y, color, shadow);
 		}
 	}
@@ -87,7 +124,14 @@ public final class GuiCanvas implements Canvas {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(scale, scale);
-		graphics.text(font, text, 0, 0, color, false);
+
+		if (modernFont.getAsBoolean()) {
+			// Scaled text is used for titles and big numbers: semibold weight.
+			graphics.text(font, styled(text, true), 0, 0, color, false);
+		} else {
+			graphics.text(font, text, 0, 0, color, false);
+		}
+
 		graphics.pose().popMatrix();
 	}
 
@@ -208,7 +252,11 @@ public final class GuiCanvas implements Canvas {
 
 	@Override
 	public int textWidth(String text) {
-		return font.width(text);
+		if (!modernFont.getAsBoolean()) {
+			return font.width(text);
+		}
+
+		return WIDTHS.computeIfAbsent(text, t -> font.width(styled(t, false)));
 	}
 
 	@Override

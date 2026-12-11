@@ -87,6 +87,7 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(autoFish);
 		var pathModule = new dev.phantom.modules.replay.PathRecorderModule(core.pathRecorder());
 		core.registerModule(pathModule);
+		dev.phantom.client.ui.GuiCanvas.useModernFont(() -> core.global().modernFont.get());
 		var graphicsBackend = new dev.phantom.client.graphics.VanillaGraphicsBackend();
 		core.services().register(dev.phantom.core.graphics.GraphicsBackend.class, graphicsBackend);
 		var inventorySearch = new dev.phantom.modules.inventory.InventorySearchModule();

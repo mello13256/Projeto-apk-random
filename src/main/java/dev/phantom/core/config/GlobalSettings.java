@@ -26,6 +26,9 @@ public final class GlobalSettings {
 	public final dev.phantom.core.setting.EnumSetting<PhantomTheme.ColorVision> colorVision = container.add(new dev.phantom.core.setting.EnumSetting<>(
 			"color_vision", "Colour vision", "Replaces red/green status colours with a colour-blind-safe palette.", PhantomTheme.ColorVision.STANDARD, PhantomTheme.ColorVision::label));
 
+	public final BooleanSetting modernFont = container.add(new BooleanSetting(
+			"modern_font", "Modern font", "Use the Inter typeface in PHANTOM's interface and HUD. Off: Minecraft's pixel font.", true));
+
 	private Boolean appliedContrast;
 	private PhantomTheme.ColorVision appliedVision;
 
