@@ -8,15 +8,23 @@ import dev.phantom.core.ui.kit.Canvas;
 
 /** {@link Canvas} over Minecraft 26.4's GuiGraphicsExtractor. One instance is rebound every frame. */
 public final class GuiCanvas implements Canvas {
-	private final Font font;
+	private Font font;
 	private GuiGraphicsExtractor graphics;
 	private float opacity = 1f;
 
+	/**
+	 * @param font may be null when created during mod initialisation (the font is not loaded yet); it is then
+	 *             taken from the client on the first {@link #bind}.
+	 */
 	public GuiCanvas(Font font) {
 		this.font = font;
 	}
 
 	public GuiCanvas bind(GuiGraphicsExtractor graphics) {
+		if (font == null) {
+			font = net.minecraft.client.Minecraft.getInstance().font;
+		}
+
 		this.graphics = graphics;
 		this.opacity = 1f;
 		return this;

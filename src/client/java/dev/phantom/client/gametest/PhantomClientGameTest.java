@@ -58,6 +58,15 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 			context.waitTicks(140);
 			context.takeScreenshot("phantom-01-hud");
 
+			context.getInput().lookAt(new BlockPos(x - 9, y, z + 6));
+			context.waitTicks(10);
+			context.takeScreenshot("phantom-01b-world-overlay");
+			context.getInput().lookAt(new BlockPos(x - 30, y + 1, z - 25));
+			context.waitTicks(10);
+			context.takeScreenshot("phantom-01c-waypoint");
+			context.getInput().lookAt(160, 20);
+			context.waitTicks(5);
+
 			context.getInput().holdKey(PhantomClient.zoomKey());
 			context.waitTicks(30);
 			context.takeScreenshot("phantom-02-zoom");

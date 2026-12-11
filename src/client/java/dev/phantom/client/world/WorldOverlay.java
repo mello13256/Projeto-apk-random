@@ -40,7 +40,9 @@ public final class WorldOverlay {
 				return;
 			}
 
-			try {
+			// Open the level renderer's per-frame collector explicitly: gizmos created without an active collector
+			// are dropped, and this event is not guaranteed to run inside one.
+			try (Gizmos.TemporaryCollection collection = mc.levelRenderer.collectPerFrameRenderThreadGizmos()) {
 				if (waypoints.isEnabled() && waypoints.inWorld.get()) {
 					drawWaypoints(core, mc);
 				}
