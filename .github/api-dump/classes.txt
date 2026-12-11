@@ -17,3 +17,4 @@ net.minecraft.world.entity.MobCategory
 net.minecraft.world.phys.Vec3
 net.minecraft.core.BlockPos
 net.minecraft.core.Vec3i
+# rerun after client update

@@ -26,6 +26,7 @@ public final class PhantomApp extends UiRoot {
 	private final ProfilesPage profiles;
 	private final ExtensionsPage extensions;
 	private final SettingsPage settings;
+	private final PerformancePage performance;
 	private Canvas measure;
 	private int panelX;
 	private int panelY;
@@ -43,6 +44,7 @@ public final class PhantomApp extends UiRoot {
 		this.profiles = new ProfilesPage(core, this);
 		this.extensions = new ExtensionsPage(core, this);
 		this.settings = new SettingsPage(core);
+		this.performance = new PerformancePage(core);
 	}
 
 	public AppState state() {
@@ -94,6 +96,7 @@ public final class PhantomApp extends UiRoot {
 		switch (state.page) {
 			case DASHBOARD -> add(dashboard).build(cx, cy, cw, ch);
 			case MODULES -> add(modules).build(cx, cy, cw, ch);
+			case PERFORMANCE -> add(performance).build(cx, cy, cw, ch);
 			case PROFILES -> add(profiles).build(cx, cy, cw, ch);
 			case EXTENSIONS -> add(extensions).build(cx, cy, cw, ch);
 			case SETTINGS -> add(settings).build(cx, cy, cw, ch);
@@ -135,6 +138,11 @@ public final class PhantomApp extends UiRoot {
 		}
 
 		return false;
+	}
+
+	/** Writes a performance report (also exposed as a palette command). */
+	public static void savePerformanceReport(PhantomCore core) {
+		PerformancePage.saveReport(core);
 	}
 
 	/** Called by the client when the screen closes. */

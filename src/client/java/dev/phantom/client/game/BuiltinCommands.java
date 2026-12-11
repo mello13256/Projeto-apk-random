@@ -23,6 +23,9 @@ public final class BuiltinCommands {
 			}
 		}, null));
 
+		core.commands().register(new Command("performance.report", "Save performance report", "Performance", List.of("fps", "lag", "stutter"),
+				() -> dev.phantom.core.ui.app.PhantomApp.savePerformanceReport(core), null));
+
 		core.commands().addProvider(() -> {
 			List<Command> commands = new ArrayList<>();
 

@@ -83,7 +83,18 @@ public abstract class Module {
 			throw new IllegalStateException("listen() is only valid while enabling or enabled: " + id());
 		}
 
-		enabledSubscriptions.add(context().events().subscribe(type, priority, handler));
+		dev.phantom.core.perf.Profiler profiler = context().services().get(dev.phantom.core.perf.Profiler.class).orElse(null);
+		String owner = "module " + id();
+		Consumer<? super T> measured = profiler == null ? handler : event -> {
+			long start = System.nanoTime();
+
+			try {
+				handler.accept(event);
+			} finally {
+				profiler.record(owner, System.nanoTime() - start);
+			}
+		};
+		enabledSubscriptions.add(context().events().subscribe(type, priority, measured));
 	}
 
 	protected void onInitialize() {

@@ -16,8 +16,14 @@ public final class HudManager {
 	private final PhantomLogger logger;
 	private final java.util.Set<String> failed = new java.util.HashSet<>();
 
+	private dev.phantom.core.perf.Profiler profiler;
+
 	public HudManager(PhantomLogger logger) {
 		this.logger = logger;
+	}
+
+	public void setProfiler(dev.phantom.core.perf.Profiler profiler) {
+		this.profiler = profiler;
 	}
 
 	public void register(HudWidget widget) {
@@ -72,8 +78,14 @@ public final class HudManager {
 
 	public void render(Canvas canvas) {
 		for (Placed p : layout(canvas, false)) {
+			long start = System.nanoTime();
+
 			try {
 				p.widget().render(canvas, game, p.x(), p.y(), p.width(), p.height());
+
+				if (profiler != null) {
+					profiler.record("hud " + p.widget().id(), System.nanoTime() - start);
+				}
 			} catch (RuntimeException e) {
 				failed.add(p.widget().id());
 				logger.error("HUD widget " + p.widget().id() + " failed and was disabled for this session", e);

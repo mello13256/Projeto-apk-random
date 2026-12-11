@@ -53,6 +53,7 @@ public final class PhantomClient implements ClientModInitializer {
 
 		core.registerModule(new HudEssentialsModule());
 		core.registerModule(new NotificationsModule());
+		core.registerModule(new dev.phantom.modules.performance.PerformanceLabModule());
 
 		core.start(ExtensionDiscovery.discover(logger));
 

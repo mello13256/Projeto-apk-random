@@ -49,6 +49,8 @@ public final class PhantomCore {
 	private final ExtensionManager extensions;
 	private final HudManager hud;
 	private final AuthorizationPolicy authorization;
+	private final dev.phantom.core.perf.Profiler profiler = new dev.phantom.core.perf.Profiler();
+	private final dev.phantom.core.perf.FrameTimeRecorder frameTimes = new dev.phantom.core.perf.FrameTimeRecorder(600);
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
 	private boolean started;
 
@@ -80,6 +82,9 @@ public final class PhantomCore {
 		services.register(ExtensionManager.class, extensions);
 		services.register(HudManager.class, hud);
 		services.register(AuthorizationPolicy.class, authorization);
+		services.register(dev.phantom.core.perf.Profiler.class, profiler);
+		services.register(dev.phantom.core.perf.FrameTimeRecorder.class, frameTimes);
+		hud.setProfiler(profiler);
 		PhantomTheme.bindAccent(global.accentColor::get);
 	}
 
@@ -181,6 +186,14 @@ public final class PhantomCore {
 
 	public ExtensionManager extensions() {
 		return extensions;
+	}
+
+	public dev.phantom.core.perf.Profiler profiler() {
+		return profiler;
+	}
+
+	public dev.phantom.core.perf.FrameTimeRecorder frameTimes() {
+		return frameTimes;
 	}
 
 	public AuthorizationPolicy authorization() {

@@ -50,7 +50,9 @@ public final class GameTracker {
 	/** Called once per frame from the HUD element, before HUD widgets render. */
 	public void onFrame(Minecraft mc) {
 		GameSnapshot game = core.hud().game();
-		frames.frame(System.nanoTime());
+		long now = System.nanoTime();
+		frames.frame(now);
+		core.frameTimes().frame(now);
 		game.fps = mc.getFps();
 		game.frameMillis = frames.averageFrameMillis();
 		LocalPlayer player = mc.player;
