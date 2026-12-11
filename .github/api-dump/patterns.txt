@@ -1,2 +1,4 @@
-net/minecraft/gizmos/
-net/minecraft/client/Screenshot
+net/minecraft/client/renderer/texture/
+com/mojang/blaze3d/textures/
+MapTextureManager
+net/minecraft/client/gui/render/state/BlitRenderState

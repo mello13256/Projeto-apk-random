@@ -1,3 +1,2 @@
-net.minecraft.client.renderer.LevelRenderer|izmo
-net.minecraft.gizmos.Gizmos|Collector|collector|addGizmo|ThreadLocal
-net.minecraft.client.Minecraft|izmo
+net.minecraft.client.resources.MapTextureManager$MapInstance|invoke|new |putfield|getfield
+net.minecraft.client.resources.MapTextureManager|invoke|new 

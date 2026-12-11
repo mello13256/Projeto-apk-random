@@ -1,1 +1,5 @@
-net.minecraft.gizmos.GizmoCollector
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.resources.MapTextureManager
+com.mojang.blaze3d.platform.NativeImage
+net.minecraft.client.renderer.texture.TextureManager
+net.minecraft.client.renderer.texture.AbstractTexture
