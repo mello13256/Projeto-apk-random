@@ -1,0 +1,20 @@
+// CI only: send every Maven Central request to Google's mirror of Central.
+// repo.maven.apache.org often answers 429 (Too Many Requests) to GitHub Actions runners.
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def redirect = { RepositoryHandler repos ->
+	repos.configureEach { repo ->
+		if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org')) {
+			repo.url = MIRROR
+		}
+	}
+}
+
+beforeSettings { settings ->
+	redirect(settings.pluginManagement.repositories)
+}
+
+allprojects {
+	redirect(buildscript.repositories)
+	redirect(repositories)
+}

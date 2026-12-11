@@ -34,8 +34,8 @@ jobs:
         run: |
           chmod +x gradlew
           # Maven Central sometimes answers 429 (rate limit) while Loom resolves its plugin; retry dependency resolution.
-          for i in 1 2 3; do ./gradlew dependencies --configuration compileClasspath -q --no-configuration-cache > /dev/null 2>&1 && break; echo "dependency resolution attempt $i failed, retrying"; sleep $((i * 30)); done
-          ./gradlew runProductionClientGameTest --stacktrace --no-configuration-cache
+          for i in 1 2 3; do ./gradlew --init-script .github/ci-mirror.init.gradle dependencies --configuration compileClasspath -q --no-configuration-cache > /dev/null 2>&1 && break; echo "dependency resolution attempt $i failed, retrying"; sleep $((i * 30)); done
+          ./gradlew --init-script .github/ci-mirror.init.gradle runProductionClientGameTest --stacktrace --no-configuration-cache
 
       - name: Game log
         if: always()

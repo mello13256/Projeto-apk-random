@@ -22,7 +22,7 @@ jobs:
       - name: Resolve Minecraft
         run: |
           chmod +x gradlew
-          ./gradlew compileClientJava --no-configuration-cache -q
+          ./gradlew --init-script .github/ci-mirror.init.gradle compileClientJava --no-configuration-cache -q
       - name: Locate jars
         run: |
           # Split source sets give separate common and client-only jars: use all of them.
