@@ -70,7 +70,7 @@ public final class InventorySearchController {
 				overlay.layout(screen.leftPos, screen.topPos, screen.imageWidth, screen.imageHeight, screen.height);
 				overlay.render(canvas.bind(graphics), slots, graphics.mouseX(), graphics.mouseY(), System.nanoTime());
 			} catch (RuntimeException e) {
-				core.logger().warn("Inventory search overlay failed; disabling it for this screen", e);
+				core.logger().error("Inventory search overlay failed; module disabled", e);
 				core.modules().disable(InventorySearchModule.ID);
 			}
 		});
