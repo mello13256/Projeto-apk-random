@@ -68,6 +68,9 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+// The example extension is compiled and exercised with the core tests so it always matches the API.
+sourceSets.test.java.srcDir 'examples/session-timer-extension/src/main/java'
+
 test {
 	useJUnit()
 }
