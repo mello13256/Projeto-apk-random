@@ -1,3 +1,6 @@
-com.mojang.renderpearl.api.device.DeviceInfo
-com.mojang.blaze3d.systems.RenderSystem
-com.mojang.renderpearl.api.device.GpuBackend
+net.minecraft.client.gui.Font
+net.minecraft.network.chat.Style
+net.minecraft.network.chat.FontDescription
+net.minecraft.network.chat.FontDescription$Resource
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.gui.font.providers.TrueTypeGlyphProviderDefinition
