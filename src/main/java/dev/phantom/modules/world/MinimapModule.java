@@ -88,8 +88,9 @@ public final class MinimapModule extends Module {
 
 			double rotation = m.rotate.get() ? game.yaw + 180 : 0;
 			double bpc = m.zoom.get();
-			raster.update(map, new MapRaster.View(game.dimension, Math.floor(game.x) + 0.5, Math.floor(game.z) + 0.5, bpc, s, s, 1, Math.round(rotation), round));
-			raster.draw(c, x, y, 1, 1f);
+			// Two image pixels per GUI pixel: sharper map, still a single textured quad.
+			raster.update(map, new MapRaster.View(game.dimension, Math.floor(game.x) + 0.5, Math.floor(game.z) + 0.5, bpc / 2, s * 2, s * 2, 1, Math.round(rotation), round));
+			raster.draw(c, "minimap", x, y, s, s);
 
 			if (m.waypoints.get()) {
 				for (Waypoint w : store.all()) {

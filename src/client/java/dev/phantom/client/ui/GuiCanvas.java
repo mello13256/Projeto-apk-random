@@ -8,6 +8,9 @@ import dev.phantom.core.ui.kit.Canvas;
 
 /** {@link Canvas} over Minecraft 26.4's GuiGraphicsExtractor. One instance is rebound every frame. */
 public final class GuiCanvas implements Canvas {
+	private static final int FINE = dev.phantom.core.ui.kit.Shapes.FINE;
+	private static final GuiTextures TEXTURES = new GuiTextures();
+
 	private Font font;
 	private GuiGraphicsExtractor graphics;
 	private float opacity = 1f;
@@ -86,6 +89,121 @@ public final class GuiCanvas implements Canvas {
 		graphics.pose().scale(scale, scale);
 		graphics.text(font, text, 0, 0, color, false);
 		graphics.pose().popMatrix();
+	}
+
+	// ---- Shapes as a few textured quads. Minecraft 26.4 compares each new GUI element with the ones already
+	// submitted, so a shape made of dozens of strips gets expensive fast; these draw 1-8 elements each.
+
+	private static int f(double guiPixels) {
+		return (int) Math.round(guiPixels * FINE);
+	}
+
+	private void corner(net.minecraft.resources.Identifier mask, int x, int y, int r, int u, int v, int color) {
+		int half = GuiTextures.MASK / 2;
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, mask, x, y, u, v, r, r, half, half, GuiTextures.MASK, GuiTextures.MASK, color);
+	}
+
+	@Override
+	public void roundRect(double x, double y, double w, double h, double radius, int argb) {
+		roundRectGradient(x, y, w, h, radius, argb, argb);
+	}
+
+	@Override
+	public void roundRectGradient(double x, double y, double w, double h, double radius, int topArgb, int bottomArgb) {
+		int top = a(topArgb);
+		int bottom = a(bottomArgb);
+
+		if (Colors.alpha(top) == 0 && Colors.alpha(bottom) == 0) {
+			return;
+		}
+
+		int fx = f(x);
+		int fy = f(y);
+		int fw = f(w);
+		int fh = f(h);
+		int r = Math.min(f(radius), Math.min(fw, fh) / 2);
+		graphics.pose().pushMatrix();
+		graphics.pose().scale(1f / FINE, 1f / FINE);
+
+		if (r <= 0) {
+			graphics.fillGradient(fx, fy, fx + fw, fy + fh, top, bottom);
+		} else {
+			int bandTop = Colors.lerp(top, bottom, r / 2f / fh);
+			int bandBottom = Colors.lerp(top, bottom, (fh - r / 2f) / fh);
+
+			if (top == bottom) {
+				graphics.fill(fx, fy + r, fx + fw, fy + fh - r, top);
+			} else {
+				graphics.fillGradient(fx, fy + r, fx + fw, fy + fh - r, Colors.lerp(top, bottom, r / (float) fh), Colors.lerp(top, bottom, (fh - r) / (float) fh));
+			}
+
+			graphics.fill(fx + r, fy, fx + fw - r, fy + r, bandTop);
+			graphics.fill(fx + r, fy + fh - r, fx + fw - r, fy + fh, bandBottom);
+			int half = GuiTextures.MASK / 2;
+			net.minecraft.resources.Identifier disc = TEXTURES.disc();
+			corner(disc, fx, fy, r, 0, 0, bandTop);
+			corner(disc, fx + fw - r, fy, r, half, 0, bandTop);
+			corner(disc, fx, fy + fh - r, r, 0, half, bandBottom);
+			corner(disc, fx + fw - r, fy + fh - r, r, half, half, bandBottom);
+		}
+
+		graphics.pose().popMatrix();
+	}
+
+	@Override
+	public void roundOutline(double x, double y, double w, double h, double radius, int argb) {
+		int color = a(argb);
+
+		if (Colors.alpha(color) == 0) {
+			return;
+		}
+
+		int fx = f(x);
+		int fy = f(y);
+		int fw = f(w);
+		int fh = f(h);
+		int r = Math.max(1, Math.min(f(radius), Math.min(fw, fh) / 2));
+		// The ring mask's stroke is 2 of 32 texels: match the straight edges to it.
+		int t = Math.max(1, Math.round(r / 16f));
+		graphics.pose().pushMatrix();
+		graphics.pose().scale(1f / FINE, 1f / FINE);
+		graphics.fill(fx + r, fy, fx + fw - r, fy + t, color);
+		graphics.fill(fx + r, fy + fh - t, fx + fw - r, fy + fh, color);
+		graphics.fill(fx, fy + r, fx + t, fy + fh - r, color);
+		graphics.fill(fx + fw - t, fy + r, fx + fw, fy + fh - r, color);
+		int half = GuiTextures.MASK / 2;
+		net.minecraft.resources.Identifier ring = TEXTURES.ring();
+		corner(ring, fx, fy, r, 0, 0, color);
+		corner(ring, fx + fw - r, fy, r, half, 0, color);
+		corner(ring, fx, fy + fh - r, r, 0, half, color);
+		corner(ring, fx + fw - r, fy + fh - r, r, half, half, color);
+		graphics.pose().popMatrix();
+	}
+
+	@Override
+	public void disc(double cx, double cy, double radius, int argb) {
+		int color = a(argb);
+
+		if (Colors.alpha(color) == 0) {
+			return;
+		}
+
+		int r = Math.max(1, f(radius));
+		graphics.pose().pushMatrix();
+		graphics.pose().scale(1f / FINE, 1f / FINE);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURES.disc(), f(cx) - r, f(cy) - r, 0, 0, r * 2, r * 2, GuiTextures.MASK, GuiTextures.MASK, GuiTextures.MASK, GuiTextures.MASK, color);
+		graphics.pose().popMatrix();
+	}
+
+	@Override
+	public void image(String key, int texWidth, int texHeight, int[] argb, long version, int x, int y, int w, int h) {
+		net.minecraft.resources.Identifier id = TEXTURES.image(key, texWidth, texHeight, argb, version);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, id, x, y, 0, 0, w, h, texWidth, texHeight, texWidth, texHeight, a(0xFFFFFFFF));
+	}
+
+	@Override
+	public void layer() {
+		graphics.nextStratum();
 	}
 
 	@Override

@@ -5,13 +5,67 @@ import dev.phantom.core.ui.Colors;
 /**
  * Vector-style primitives drawn at {@link #FINE}× the GUI resolution, so rounded corners, rings,
  * lines and charts look smooth instead of blocky. Coordinates are GUI pixels (fractions allowed).
- * Every shape is a small number of axis-aligned fills: no textures, no custom shaders, so it works
- * on both the Vulkan and OpenGL backends of Minecraft 26.4.
+ * The common shapes (rounded rectangles, outlines, discs) are {@link Canvas} operations: the in-game canvas
+ * draws them with a few textured quads, because Minecraft 26.4 checks every new GUI element against the
+ * ones already submitted (cost grows with the square of the element count). The strip versions here are
+ * the fallback used by previews and tests.
  */
 public final class Shapes {
 	public static final int FINE = 4;
 
 	private Shapes() {
+	}
+
+	/** Pixel buffers of cached shapes, by key; the least recently used are dropped past 48 entries. */
+	private static final java.util.Map<String, int[]> BUFFERS = new java.util.LinkedHashMap<>(64, 0.75f, true) {
+		@Override
+		protected boolean removeEldestEntry(java.util.Map.Entry<String, int[]> eldest) {
+			return size() > 48;
+		}
+	};
+	private static final java.util.Map<String, Long> PAINTED = new java.util.HashMap<>();
+
+	/**
+	 * Paints {@code painter} into a pixel buffer covering the GUI rectangle (x, y, w, h) at {@link #FINE}× and
+	 * shows it as one image. The painter runs only when {@code version} changes, so a chart made of hundreds
+	 * of strips costs one textured quad per frame.
+	 */
+	public static void cached(Canvas c, String kind, double x, double y, double w, double h, long version, java.util.function.Consumer<Canvas> painter) {
+		if (c.offscreen()) {
+			painter.accept(c);
+			return;
+		}
+
+		int gx = (int) Math.floor(x);
+		int gy = (int) Math.floor(y);
+		int gw = (int) Math.ceil(x + w) - gx;
+		int gh = (int) Math.ceil(y + h) - gy;
+
+		if (gw <= 0 || gh <= 0) {
+			return;
+		}
+
+		int tw = gw * FINE;
+		int th = gh * FINE;
+		String key = kind + "@" + gx + "," + gy + "," + gw + "," + gh;
+		int[] buffer = BUFFERS.get(key);
+		Long painted = PAINTED.get(key);
+
+		if (buffer == null || buffer.length != tw * th || painted == null || painted != version) {
+			if (buffer == null || buffer.length != tw * th) {
+				buffer = new int[tw * th];
+				BUFFERS.put(key, buffer);
+			}
+
+			painter.accept(new PixelCanvas(buffer, tw, th, gx, gy, FINE));
+			PAINTED.put(key, version);
+		}
+
+		c.image(key, tw, th, buffer, version, gx, gy, gw, gh);
+	}
+
+	private static long mix(long h, double v) {
+		return h * 31 + Double.doubleToLongBits(v);
 	}
 
 	private static int f(double guiPixels) {
@@ -20,6 +74,15 @@ public final class Shapes {
 
 	/** Filled rectangle with rounded corners of {@code radius} GUI pixels. */
 	public static void roundRect(Canvas c, double x, double y, double w, double h, double radius, int color) {
+		if (Colors.alpha(color) == 0 || w <= 0 || h <= 0) {
+			return;
+		}
+
+		c.roundRect(x, y, w, h, radius, color);
+	}
+
+	/** Fallback for {@link Canvas#roundRect}: one fill per quarter-pixel row of the corners. */
+	public static void roundRectStrips(Canvas c, double x, double y, double w, double h, double radius, int color) {
 		if (Colors.alpha(color) == 0 || w <= 0 || h <= 0) {
 			return;
 		}
@@ -44,6 +107,13 @@ public final class Shapes {
 
 	/** Rounded rectangle filled with a vertical gradient. */
 	public static void roundRectGradient(Canvas c, double x, double y, double w, double h, double radius, int top, int bottom) {
+		if (w > 0 && h > 0) {
+			c.roundRectGradient(x, y, w, h, radius, top, bottom);
+		}
+	}
+
+	/** Fallback for {@link Canvas#roundRectGradient}. */
+	public static void roundRectGradientStrips(Canvas c, double x, double y, double w, double h, double radius, int top, int bottom) {
 		int fx = f(x);
 		int fy = f(y);
 		int fw = f(w);
@@ -62,8 +132,15 @@ public final class Shapes {
 		c.popScale();
 	}
 
-	/** 1-physical-pixel rounded border. */
+	/** Thin rounded border (a quarter GUI pixel). */
 	public static void roundOutline(Canvas c, double x, double y, double w, double h, double radius, int color) {
+		if (Colors.alpha(color) != 0 && w > 0 && h > 0) {
+			c.roundOutline(x, y, w, h, radius, color);
+		}
+	}
+
+	/** Fallback for {@link Canvas#roundOutline}. */
+	public static void roundOutlineStrips(Canvas c, double x, double y, double w, double h, double radius, int color) {
 		int fx = f(x);
 		int fy = f(y);
 		int fw = f(w);
@@ -99,6 +176,13 @@ public final class Shapes {
 
 	/** Filled circle. */
 	public static void circle(Canvas c, double cx, double cy, double radius, int color) {
+		if (Colors.alpha(color) != 0 && radius > 0) {
+			c.disc(cx, cy, radius, color);
+		}
+	}
+
+	/** Fallback for {@link Canvas#disc}. */
+	public static void circleStrips(Canvas c, double cx, double cy, double radius, int color) {
 		if (radius >= 12) {
 			bigCircle(c, cx, cy, radius, color);
 			return;
@@ -153,7 +237,13 @@ public final class Shapes {
 	}
 
 	/** Full ring (circle outline of a given thickness). */
+	/** Circle outline. Cached as an image. */
 	public static void ring(Canvas c, double cx, double cy, double radius, double thickness, int color) {
+		long v = mix(mix(mix(color, radius), thickness), (cx - Math.floor(cx)) * 7 + (cy - Math.floor(cy)));
+		cached(c, "ring", cx - radius - 1, cy - radius - 1, radius * 2 + 2, radius * 2 + 2, v, p -> ringStrips(p, cx, cy, radius, thickness, color));
+	}
+
+	private static void ringStrips(Canvas c, double cx, double cy, double radius, double thickness, int color) {
 		int fcx = f(cx);
 		int fcy = f(cy);
 		int ro = Math.max(1, f(radius));
@@ -184,7 +274,14 @@ public final class Shapes {
 	 * Arc of a ring from {@code startDeg} sweeping {@code sweepDeg} (0° = right, clockwise, screen
 	 * coordinates), coloured along its length, with round caps.
 	 */
+	/** Thick arc with a colour gradient along it. Cached as an image. */
 	public static void arc(Canvas c, double cx, double cy, double radius, double thickness, double startDeg, double sweepDeg, Gradient gradient) {
+		long v = mix(mix(mix(mix(gradient.color(0f), gradient.color(0.5f)), gradient.color(1f)), startDeg), sweepDeg);
+		v = mix(mix(v, radius), thickness);
+		cached(c, "arc", cx - radius - 1, cy - radius - 1, radius * 2 + 2, radius * 2 + 2, v, p -> arcStrips(p, cx, cy, radius, thickness, startDeg, sweepDeg, gradient));
+	}
+
+	private static void arcStrips(Canvas c, double cx, double cy, double radius, double thickness, double startDeg, double sweepDeg, Gradient gradient) {
 		if (sweepDeg <= 0) {
 			return;
 		}
@@ -236,7 +333,18 @@ public final class Shapes {
 	 * Area chart: values (0..1, oldest first) as a smooth line with a fading fill underneath.
 	 * Returns nothing; draws inside the rectangle.
 	 */
+	/** Smoothed area chart. Cached as an image, repainted only when the values change. */
 	public static void areaChart(Canvas c, double x, double y, double w, double h, float[] values, int count, int lineColor, boolean dots) {
+		long v = mix(mix(lineColor, count), dots ? 1 : 0);
+
+		for (int i = 0; i < count; i++) {
+			v = v * 31 + Float.floatToIntBits(values[i]);
+		}
+
+		cached(c, "area", x - 2, y - 2, w + 4, h + 4, v, p -> areaChartStrips(p, x, y, w, h, values, count, lineColor, dots));
+	}
+
+	private static void areaChartStrips(Canvas c, double x, double y, double w, double h, float[] values, int count, int lineColor, boolean dots) {
 		if (count < 2) {
 			return;
 		}
@@ -289,7 +397,18 @@ public final class Shapes {
 	}
 
 	/** Radar/spider chart: polygon of values (0..1) over a web of {@code values.length} axes. */
+	/** Radar (spider) chart. Cached as an image. */
 	public static void radar(Canvas c, double cx, double cy, double radius, float[] values, int fillColor, int webColor) {
+		long v = mix(mix(fillColor, webColor), radius);
+
+		for (float value : values) {
+			v = v * 31 + Float.floatToIntBits(value);
+		}
+
+		cached(c, "radar", cx - radius - 2, cy - radius - 2, radius * 2 + 4, radius * 2 + 4, v, p -> radarStrips(p, cx, cy, radius, values, fillColor, webColor));
+	}
+
+	private static void radarStrips(Canvas c, double cx, double cy, double radius, float[] values, int fillColor, int webColor) {
 		int n = values.length;
 
 		if (n < 3) {

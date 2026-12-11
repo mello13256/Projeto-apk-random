@@ -65,6 +65,13 @@ public final class Java2DCanvas implements Canvas {
 	}
 
 	@Override
+	public void image(String key, int texWidth, int texHeight, int[] argb, long version, int x, int y, int w, int h) {
+		BufferedImage img = new BufferedImage(texWidth, texHeight, BufferedImage.TYPE_INT_ARGB);
+		img.setRGB(0, 0, texWidth, texHeight, argb, 0, texWidth);
+		g.drawImage(img, x, y, x + w, y + h, 0, 0, texWidth, texHeight, null);
+	}
+
+	@Override
 	public void gradient(int x1, int y1, int x2, int y2, int top, int bottom) {
 		if (x2 > x1 && y2 > y1) {
 			g.setPaint(new GradientPaint(0, y1, color(top), 0, y2, color(bottom)));

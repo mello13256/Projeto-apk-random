@@ -81,6 +81,8 @@ public final class HudManager {
 			long start = System.nanoTime();
 
 			try {
+				// Each widget in its own layer: the game then compares new elements only within the widget.
+				canvas.layer();
 				p.widget().render(canvas, game, p.x(), p.y(), p.width(), p.height());
 
 				if (profiler != null) {

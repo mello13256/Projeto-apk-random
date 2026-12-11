@@ -66,9 +66,9 @@ final class MapView extends Widget {
 		int cellsH = height / CELL;
 		String dim = dimension();
 		raster.update(map, new MapRaster.View(dim, Math.round(centerX * 4) / 4.0, Math.round(centerZ * 4) / 4.0, blocksPerCell, cellsW, cellsH, CELL, 0, false));
-		raster.draw(c, x, y, CELL, 1f);
+		raster.draw(c, "worldmap", x, y, cellsW * CELL, cellsH * CELL);
 
-		if (raster.runCount() == 0) {
+		if (raster.painted() == 0) {
 			String msg = map.active() ? "Nothing explored here yet. Walk around with the Minimap module on." : "Join a world to see its map.";
 			c.text(msg, x + (width - c.textWidth(msg)) / 2, y + height / 2 - 4, PhantomTheme.textMuted(), false);
 		}

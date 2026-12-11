@@ -70,14 +70,16 @@ public class WorldMapTest {
 	}
 
 	@Test
-	public void rasterMergesEqualColoursIntoRuns() throws Exception {
+	public void rasterPaintsExploredPixelsOnly() throws Exception {
 		WorldMap map = map(Files.createTempDirectory("map"));
 		map.put("d", 0, 0, solid(0xFF00FF00, 64));
 		MapRaster raster = new MapRaster();
-		assertTrue(raster.update(map, new MapRaster.View("d", 8, 8, 1, 16, 16, 1, 0, false)));
-		assertEquals("one run per row of a uniform chunk", 16, raster.runCount());
-		assertTrue("unchanged view and map does not rebuild", !raster.update(map, new MapRaster.View("d", 8, 8, 1, 16, 16, 1, 0, false)));
+		assertTrue(raster.update(map, new MapRaster.View("d", 8, 8, 1, 32, 32, 1, 0, false)));
+		assertEquals("only the 16x16 explored chunk is painted", 256, raster.painted());
+		assertEquals(0xFF00FF00, raster.pixel(8, 8));
+		assertEquals(0, raster.pixel(0, 0));
+		assertTrue("unchanged view and map does not rebuild", !raster.update(map, new MapRaster.View("d", 8, 8, 1, 32, 32, 1, 0, false)));
 		raster.update(map, new MapRaster.View("d", 8, 8, 1, 16, 16, 1, 0, true));
-		assertTrue("round view clips corners", raster.runCount() == 16);
+		assertTrue("round view clips corners", raster.painted() < 256 && raster.pixel(0, 0) == 0);
 	}
 }
