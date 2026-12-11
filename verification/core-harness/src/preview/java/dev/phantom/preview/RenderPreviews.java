@@ -40,6 +40,25 @@ public final class RenderPreviews {
 		core.registerModule(new FlightModule());
 		core.registerModule(new dev.phantom.modules.world.MinimapModule());
 		core.registerModule(new dev.phantom.modules.inventory.InventorySearchModule());
+		core.services().register(dev.phantom.core.graphics.GraphicsBackend.class, new dev.phantom.core.graphics.GraphicsBackend() {
+			private Choice preferred = Choice.DEFAULT;
+
+			public String active() {
+				return "Vulkan 1.3 (preview)";
+			}
+
+			public Choice preferred() {
+				return preferred;
+			}
+
+			public Choice atStartup() {
+				return Choice.DEFAULT;
+			}
+
+			public void setPreferred(Choice choice) {
+				preferred = choice;
+			}
+		});
 		core.start();
 		core.context().update(new GameContext(GameContext.Environment.SINGLEPLAYER, "New World", "minecraft:overworld", "survival"));
 		core.modules().enable(EntityObserverModule.ID);

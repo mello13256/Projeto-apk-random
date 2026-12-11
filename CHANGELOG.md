@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.2-beta] — 2026-12-11
+
+### Adicionado
+- **Settings > Graphics backend (Vulkan):**
+  - escolha entre Automático (Vulkan, com OpenGL de reserva), Vulkan e OpenGL
+  - mostra em qual backend o jogo está rodando
+  - grava na opção do próprio jogo (`preferredGraphicsBackend` no `options.txt`) e vale a partir do próximo início
+  - argumento de lançamento que force um backend continua tendo prioridade
+
 ## [0.5.1-beta] — 2026-12-11
 
 ### Desempenho

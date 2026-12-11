@@ -6,6 +6,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 import dev.phantom.core.PhantomCore;
+import dev.phantom.core.graphics.GraphicsBackend;
 import dev.phantom.core.setting.Setting;
 import dev.phantom.core.ui.PhantomTheme;
 import dev.phantom.core.ui.kit.Button;
@@ -19,9 +20,11 @@ import dev.phantom.core.ui.kit.SettingRow;
 final class SettingsPage extends Container {
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
 	private final PhantomCore core;
+	private final Runnable rebuild;
 
-	SettingsPage(PhantomCore core) {
+	SettingsPage(PhantomCore core, Runnable rebuild) {
 		this.core = core;
+		this.rebuild = rebuild;
 	}
 
 	void build(int px, int py, int pw, int ph) {
@@ -38,6 +41,9 @@ final class SettingsPage extends Container {
 			}
 		}
 
+		int graphicsY = rowY + 6;
+		core.services().get(GraphicsBackend.class).ifPresent(gfx -> placeGraphics(list, gfx, graphicsY, Math.min(pw, 300) - 8));
+
 		int infoX = px + Math.min(pw, 300) + 8;
 		int infoW = pw - Math.min(pw, 300) - 8;
 
@@ -49,6 +55,37 @@ final class SettingsPage extends Container {
 
 		add(new Button("Export configuration", this::export).style(Button.Style.SECONDARY)
 				.tooltip("Writes the current configuration to config/phantom/exports/")).bounds(px, py + ph - 18, 110, 14);
+	}
+
+	/** Graphics backend: Minecraft's own Vulkan/OpenGL preference, applied on restart. */
+	private void placeGraphics(ScrollPane list, GraphicsBackend gfx, int y, int w) {
+		list.place(new ProfilesPage.Heading("Graphics backend (Vulkan)"), 0, y, w, 12);
+		y += 14;
+		int bw = (w - 8) / 3;
+		int i = 0;
+
+		for (GraphicsBackend.Choice choice : GraphicsBackend.Choice.values()) {
+			list.place(new Button(choice.label(), () -> {
+				if (gfx.preferred() != choice) {
+					gfx.setPreferred(choice);
+					core.notifications().info("Graphics backend: " + choice.label(),
+							gfx.restartNeeded() ? "Saved. Restart Minecraft to apply." : "Same as the running game; nothing to restart.");
+					invalidate();
+				}
+			}).style(gfx.preferred() == choice ? Button.Style.PRIMARY : Button.Style.SECONDARY).tooltip(choice.description()), i * (bw + 4), y, bw, 14);
+			i++;
+		}
+
+		y += 18;
+		list.place(new Label("Running on: " + gfx.active(), PhantomTheme.text(), w), 0, y, w, 10);
+		y += 12;
+		list.place(new Label(gfx.restartNeeded()
+				? "Restart Minecraft to switch to " + gfx.preferred().label() + "."
+				: "A launcher argument that forces a backend overrides this setting.", PhantomTheme.textMuted(), w), 0, y, w, 20);
+	}
+
+	private void invalidate() {
+		rebuild.run();
 	}
 
 	private void drawCompat(Canvas c, UiContext ui, int x, int y, int w, int h) {

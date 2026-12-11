@@ -45,7 +45,7 @@ public final class PhantomApp extends UiRoot {
 		this.modules = new ModulesPage(core, state, this, search);
 		this.profiles = new ProfilesPage(core, this);
 		this.extensions = new ExtensionsPage(core, this);
-		this.settings = new SettingsPage(core);
+		this.settings = new SettingsPage(core, this::invalidate);
 		this.performance = new PerformancePage(core);
 		this.world = new WorldPage(core, this);
 		this.workflows = new WorkflowsPage(core, this);
