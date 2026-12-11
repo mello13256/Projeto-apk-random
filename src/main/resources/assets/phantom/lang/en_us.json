@@ -2,5 +2,6 @@
   "key.category.phantom.main": "PHANTOM",
   "key.phantom.open_gui": "Open PHANTOM",
   "key.phantom.palette": "Command palette",
-  "key.phantom.hud_editor": "HUD editor"
+  "key.phantom.hud_editor": "HUD editor",
+  "key.phantom.zoom": "Zoom"
 }

@@ -48,6 +48,12 @@ public final class PhantomClient implements ClientModInitializer {
 	private static dev.phantom.client.advantage.AutoToolController autoTool;
 	private static dev.phantom.client.map.MapSampler mapSampler;
 	private static dev.phantom.client.world.ChunkScanner chunkScanner;
+	private static dev.phantom.client.camera.CameraController cameraController;
+	private static dev.phantom.client.combat.CombatTracker combatTracker;
+	private static dev.phantom.client.advantage.AutoFishController autoFishController;
+	private static dev.phantom.client.replay.PathController pathController;
+	private static dev.phantom.modules.camera.CameraStudioModule cameraModule;
+	private static KeyMapping zoomKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -73,6 +79,14 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(awareness);
 		core.registerModule(autoToolModule);
 		core.registerModule(new dev.phantom.modules.advantage.FlightModule());
+		var camera = new dev.phantom.modules.camera.CameraStudioModule();
+		core.registerModule(camera);
+		var combat = new dev.phantom.modules.advantage.CombatLabModule();
+		core.registerModule(combat);
+		var autoFish = new dev.phantom.modules.advantage.AutoFishModule();
+		core.registerModule(autoFish);
+		var pathModule = new dev.phantom.modules.replay.PathRecorderModule(core.pathRecorder());
+		core.registerModule(pathModule);
 		var inventorySearch = new dev.phantom.modules.inventory.InventorySearchModule();
 		core.registerModule(inventorySearch);
 		core.services().register(dev.phantom.core.advantage.AbilityBridge.class, new dev.phantom.client.advantage.ClientAbilityBridge());
@@ -88,10 +102,15 @@ public final class PhantomClient implements ClientModInitializer {
 		mapSampler = new dev.phantom.client.map.MapSampler(core.worldMap(), minimap);
 		chunkScanner = new dev.phantom.client.world.ChunkScanner(chunkDiagnostics);
 		dev.phantom.client.world.BuildingController.register(core, building);
-		dev.phantom.client.world.WorldOverlay.register(core, waypointsModule, building, chunkDiagnostics);
+		dev.phantom.client.world.WorldOverlay.register(core, waypointsModule, building, chunkDiagnostics, pathModule);
+		combatTracker = new dev.phantom.client.combat.CombatTracker(core, combat);
+		autoFishController = new dev.phantom.client.advantage.AutoFishController(core, autoFish);
+		pathController = new dev.phantom.client.replay.PathController(core, pathModule);
+		cameraModule = camera;
 		dev.phantom.client.game.CompanionClient.register(core, FabricLoader.getInstance().getModContainer(MOD_ID)
 				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"));
 		registerKeyMappings();
+		cameraController = new dev.phantom.client.camera.CameraController(core, cameraModule, zoomKey);
 
 		GuiCanvas hudCanvas = new GuiCanvas(Minecraft.getInstance().font);
 		HudElementRegistry.addLast(id("hud"), graphics -> {
@@ -108,6 +127,7 @@ public final class PhantomClient implements ClientModInitializer {
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.open_gui", InputConstants.KEY_RSHIFT, category), KeyMappingContext.IN_GAME);
 		paletteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.palette", InputConstants.KEY_GRAVE, category), KeyMappingContext.IN_GAME);
 		hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.hud_editor", InputConstants.KEY_H, category), KeyMappingContext.IN_GAME);
+		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.zoom", InputConstants.KEY_C, category), KeyMappingContext.IN_GAME);
 	}
 
 	private static void onEndTick(Minecraft client) {
@@ -116,6 +136,10 @@ public final class PhantomClient implements ClientModInitializer {
 		autoTool.tick(client);
 		mapSampler.tick(client);
 		chunkScanner.tick(client);
+		cameraController.tick(client);
+		combatTracker.tick(client);
+		autoFishController.tick(client);
+		pathController.tick(client);
 		boolean free = client.gui.screen() == null;
 
 		while (openKey.consumeClick()) {

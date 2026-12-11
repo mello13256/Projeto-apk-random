@@ -87,6 +87,8 @@ final class MapView extends Widget {
 			}
 		}
 
+		drawPath(c, dim);
+
 		if (g.inWorld && dim.equals(g.dimension)) {
 			double[] p = toScreen(g.x, g.z);
 			double h = Math.toRadians(g.yaw);
@@ -117,6 +119,41 @@ final class MapView extends Widget {
 			String text = by == Integer.MIN_VALUE ? String.format(Locale.ROOT, "%d, %d", bx, bz) : String.format(Locale.ROOT, "%d, %d, %d", bx, by, bz);
 			c.text(text, x + width - c.textWidth(text) - 8, y + height - 13, PhantomTheme.text(), true);
 			ui.setTooltip("Drag to pan · scroll to zoom · right-click to add a waypoint");
+		}
+	}
+
+	private void drawPath(Canvas c, String dim) {
+		dev.phantom.core.replay.PathRecording shown = core.pathRecorder().shown();
+
+		if (shown == null) {
+			return;
+		}
+
+		double[] prev = null;
+		int color = 0xFFFF5A6E;
+
+		for (dev.phantom.core.replay.PathRecording.Point p : shown.points()) {
+			if (!p.dimension().equals(dim)) {
+				prev = null;
+				continue;
+			}
+
+			double[] s = toScreen(p.x(), p.z());
+
+			if (prev == null) {
+				prev = s;
+				continue;
+			}
+
+			if (Math.abs(s[0] - prev[0]) + Math.abs(s[1] - prev[1]) >= 2) {
+				Shapes.line(c, prev[0], prev[1], s[0], s[1], 1.2, color);
+				prev = s;
+			}
+		}
+
+		for (dev.phantom.core.replay.PathRecording.Event e : shown.events()) {
+			double[] s = toScreen(e.x(), e.z());
+			Shapes.circle(c, s[0], s[1], 2, e.type().equals("death") ? 0xFFFF3030 : 0xFFF2C14E);
 		}
 	}
 

@@ -10,6 +10,9 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "accessWidener": "phantom.classtweaker",
+  "mixins": [
+    {"config": "phantom.client.mixins.json", "environment": "client"}
+  ],
   "entrypoints": {
     "main": [
       "dev.phantom.server.PhantomCompanion"

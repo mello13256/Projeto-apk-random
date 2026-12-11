@@ -10,6 +10,8 @@ public final class AdvantageModules {
 	public static final String FLIGHT = "phantom.movement.flight";
 	public static final String AUTO_TOOL = "phantom.utility.auto_tool";
 	public static final String ENTITIES_THROUGH_WALLS = "phantom.entities.through_walls";
+	public static final String AUTO_FISH = "phantom.utility.auto_fish";
+	public static final String INVENTORY_SORT = "phantom.inventory.sort";
 
 	private AdvantageModules() {
 	}

@@ -32,7 +32,7 @@ public final class WorldOverlay {
 	private WorldOverlay() {
 	}
 
-	public static void register(PhantomCore core, WaypointsModule waypoints, BuildingSuiteModule building, ChunkDiagnosticsModule chunks) {
+	public static void register(PhantomCore core, WaypointsModule waypoints, BuildingSuiteModule building, ChunkDiagnosticsModule chunks, dev.phantom.modules.replay.PathRecorderModule path) {
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
 			Minecraft mc = Minecraft.getInstance();
 
@@ -52,11 +52,16 @@ public final class WorldOverlay {
 				if (chunks.isEnabled() && chunks.borders.get()) {
 					drawChunkBorders(mc);
 				}
+
+				if (path.isEnabled() && path.trail.get()) {
+					drawTrail(mc, path);
+				}
 			} catch (RuntimeException e) {
 				core.logger().error("PHANTOM world overlay failed; in-world drawing disabled until restart", e);
 				waypoints.inWorld.set(false);
 				building.outline.set(false);
 				chunks.borders.set(false);
+				path.trail.set(false);
 			}
 		});
 	}
@@ -107,6 +112,27 @@ public final class WorldOverlay {
 			Gizmos.billboardText(Integer.toString(s.sizeX()), new Vec3((box.minX + box.maxX) / 2, box.maxY + 0.3, box.minZ), style);
 			Gizmos.billboardText(Integer.toString(s.sizeZ()), new Vec3(box.minX, box.maxY + 0.3, (box.minZ + box.maxZ) / 2), style);
 			Gizmos.billboardText(Integer.toString(s.sizeY()), new Vec3(box.minX, (box.minY + box.maxY) / 2, box.minZ), style);
+		}
+	}
+
+	private static void drawTrail(Minecraft mc, dev.phantom.modules.replay.PathRecorderModule path) {
+		dev.phantom.core.replay.PathRecording shown = path.recorder().shown();
+
+		if (shown == null) {
+			return;
+		}
+
+		java.util.List<dev.phantom.core.replay.PathRecording.Point> points = shown.points();
+		String dimension = mc.level.dimension().identifier().toString();
+		int from = Math.max(1, points.size() - path.trailLength.get().intValue());
+
+		for (int i = from; i < points.size(); i++) {
+			var a = points.get(i - 1);
+			var b = points.get(i);
+
+			if (a.dimension().equals(dimension) && b.dimension().equals(dimension)) {
+				Gizmos.line(new Vec3(a.x(), a.y() + 0.1, a.z()), new Vec3(b.x(), b.y() + 0.1, b.z()), 0xFFFF5A6E, 2f);
+			}
 		}
 	}
 
