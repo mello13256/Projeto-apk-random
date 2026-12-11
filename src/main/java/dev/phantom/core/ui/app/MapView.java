@@ -129,27 +129,28 @@ final class MapView extends Widget {
 			return;
 		}
 
-		double[] prev = null;
+		double[][] prev = {null};
 		int color = 0xFFFF5A6E;
 
-		for (dev.phantom.core.replay.PathRecording.Point p : shown.points()) {
+		shown.forEachPoint(p -> {
 			if (!p.dimension().equals(dim)) {
-				prev = null;
-				continue;
+				prev[0] = null;
+				return;
 			}
 
 			double[] s = toScreen(p.x(), p.z());
 
-			if (prev == null) {
-				prev = s;
-				continue;
+			if (prev[0] == null) {
+				prev[0] = s;
+				return;
 			}
 
-			if (Math.abs(s[0] - prev[0]) + Math.abs(s[1] - prev[1]) >= 2) {
-				Shapes.line(c, prev[0], prev[1], s[0], s[1], 1.2, color);
-				prev = s;
+			// Skip segments shorter than 2 GUI pixels: invisible, but each would cost draw calls.
+			if (Math.abs(s[0] - prev[0][0]) + Math.abs(s[1] - prev[0][1]) >= 2) {
+				Shapes.line(c, prev[0][0], prev[0][1], s[0], s[1], 1.2, color);
+				prev[0] = s;
 			}
-		}
+		});
 
 		for (dev.phantom.core.replay.PathRecording.Event e : shown.events()) {
 			double[] s = toScreen(e.x(), e.z());

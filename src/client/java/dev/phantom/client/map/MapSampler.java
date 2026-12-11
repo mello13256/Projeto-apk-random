@@ -25,6 +25,7 @@ import dev.phantom.modules.world.MinimapModule;
  */
 public final class MapSampler {
 	private static final int CHUNKS_PER_TICK = 3;
+	private static final long BUDGET_NANOS = 1_500_000;
 	private static final int REFRESH_RADIUS = 2;
 	private static final int REFRESH_TICKS = 100;
 
@@ -81,7 +82,10 @@ public final class MapSampler {
 
 		boolean ceiling = dimension.equals("minecraft:the_nether");
 
-		for (int i = 0; i < CHUNKS_PER_TICK && !queue.isEmpty(); i++) {
+		// Bounded by count and by time, so a slow machine never loses a frame to the map.
+		long deadline = System.nanoTime() + BUDGET_NANOS;
+
+		for (int i = 0; i < CHUNKS_PER_TICK && !queue.isEmpty() && System.nanoTime() < deadline; i++) {
 			long key = queue.poll();
 			queued.remove(key);
 			int cx = MapTile.keyX(key);
@@ -99,12 +103,21 @@ public final class MapSampler {
 		int[] colors = new int[MapTile.AREA];
 		short[] heights = new short[MapTile.AREA];
 		int minY = level.getMinY();
+		// Surface heights of the previous row: the north neighbour of every column but the first row.
+		int[] northTops = new int[16];
+		boolean northLoaded = level.hasChunk(cx, cz - 1);
+
+		for (int lx = 0; lx < 16; lx++) {
+			northTops[lx] = ceiling || !northLoaded ? Integer.MIN_VALUE : level.getHeight(Heightmap.Types.WORLD_SURFACE, cx * 16 + lx, cz * 16 - 1) - 1;
+		}
 
 		for (int lz = 0; lz < 16; lz++) {
 			for (int lx = 0; lx < 16; lx++) {
 				int bx = cx * 16 + lx;
 				int bz = cz * 16 + lz;
 				int top = ceiling ? caveTop(level, bx, bz, playerY, minY) : level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) - 1;
+				int north = northTops[lx];
+				northTops[lx] = top;
 
 				if (top < minY) {
 					continue;
@@ -136,8 +149,7 @@ public final class MapSampler {
 
 					brightness = depth < 2 ? MapColor.Brightness.HIGH : depth < 5 ? MapColor.Brightness.NORMAL : MapColor.Brightness.LOW;
 				} else {
-					int north = ceiling ? y : level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz - 1) - 1;
-					brightness = !level.hasChunk(cx, Math.floorDiv(bz - 1, 16)) || north == y ? MapColor.Brightness.NORMAL : north < y ? MapColor.Brightness.HIGH : MapColor.Brightness.LOW;
+					brightness = ceiling || north == Integer.MIN_VALUE || north == y ? MapColor.Brightness.NORMAL : north < y ? MapColor.Brightness.HIGH : MapColor.Brightness.LOW;
 				}
 
 				colors[lz * 16 + lx] = 0xFF000000 | color.calculateARGBColor(brightness);

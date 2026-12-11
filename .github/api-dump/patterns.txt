@@ -1,4 +1,4 @@
-net/minecraft/client/renderer/texture/
-com/mojang/blaze3d/textures/
-MapTextureManager
-net/minecraft/client/gui/render/state/BlitRenderState
+com/mojang/renderpearl/api/
+com/mojang/blaze3d/systems/SamplerCache
+net/minecraft/client/gui/GuiPipeline
+RenderPipelines

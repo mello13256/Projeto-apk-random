@@ -46,6 +46,9 @@ public final class MapRaster {
 		double halfW = v.cellsW() / 2.0;
 		double halfH = v.cellsH() / 2.0;
 		double r2 = halfW * halfW;
+		int lastCx = Integer.MIN_VALUE;
+		int lastCz = Integer.MIN_VALUE;
+		MapTile lastTile = null;
 
 		for (int cy = 0; cy < v.cellsH(); cy++) {
 			int runStart = -1;
@@ -61,7 +64,19 @@ public final class MapRaster {
 					if (!v.round() || ox * ox + oy * oy <= r2) {
 						double wx = (ox * cos - oy * sin) * v.blocksPerCell() + v.centerX();
 						double wz = (ox * sin + oy * cos) * v.blocksPerCell() + v.centerZ();
-						color = map.color(v.dimension(), (int) Math.floor(wx), (int) Math.floor(wz));
+						int bx = (int) Math.floor(wx);
+						int bz = (int) Math.floor(wz);
+						int tcx = bx >> 4;
+						int tcz = bz >> 4;
+
+						// Consecutive cells usually fall in the same chunk: look the tile up once per chunk.
+						if (tcx != lastCx || tcz != lastCz) {
+							lastCx = tcx;
+							lastCz = tcz;
+							lastTile = map.tile(v.dimension(), tcx, tcz);
+						}
+
+						color = lastTile == null ? 0 : lastTile.color(bx & 15, bz & 15);
 					}
 				}
 

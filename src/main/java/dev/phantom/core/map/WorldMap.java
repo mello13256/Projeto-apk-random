@@ -34,15 +34,15 @@ public final class WorldMap {
 
 	private final Path worldsDir;
 	private final PhantomLogger logger;
-	private final Map<String, Map<Long, MapTile>> dimensions = new HashMap<>();
+	private final Map<String, Map<Long, MapTile>> dimensions = new java.util.concurrent.ConcurrentHashMap<>();
 	private final Map<String, Boolean> dirty = new HashMap<>();
 	private final ExecutorService saver = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "PHANTOM map saver");
 		t.setDaemon(true);
 		return t;
 	});
-	private String worldKey = "";
-	private long revision;
+	private volatile String worldKey = "";
+	private volatile long revision;
 	private long lastSave;
 
 	public WorldMap(Path worldsDir, EventBus events, PhantomLogger logger) {
@@ -64,11 +64,11 @@ public final class WorldMap {
 	}
 
 	/** Increases every time a tile changes; renderers use it to know when to rebuild. */
-	public synchronized long revision() {
+	public long revision() {
 		return revision;
 	}
 
-	public synchronized boolean active() {
+	public boolean active() {
 		return !worldKey.isEmpty();
 	}
 
@@ -112,22 +112,23 @@ public final class WorldMap {
 		tiles.remove(worst);
 	}
 
-	public synchronized MapTile tile(String dimension, int cx, int cz) {
+	/** Lock-free read (tiles are immutable and the maps concurrent), so renderers never wait for the sampler. */
+	public MapTile tile(String dimension, int cx, int cz) {
 		return tiles(dimension).get(MapTile.key(cx, cz));
 	}
 
-	public synchronized int tileCount(String dimension) {
+	public int tileCount(String dimension) {
 		return tiles(dimension).size();
 	}
 
 	/** Colour of a block column, 0 when unexplored. */
-	public synchronized int color(String dimension, int bx, int bz) {
+	public int color(String dimension, int bx, int bz) {
 		MapTile t = tiles(dimension).get(MapTile.key(Math.floorDiv(bx, 16), Math.floorDiv(bz, 16)));
 		return t == null ? 0 : t.color(Math.floorMod(bx, 16), Math.floorMod(bz, 16));
 	}
 
 	/** Surface height of a block column, or {@code fallback} when unexplored. */
-	public synchronized int height(String dimension, int bx, int bz, int fallback) {
+	public int height(String dimension, int bx, int bz, int fallback) {
 		MapTile t = tiles(dimension).get(MapTile.key(Math.floorDiv(bx, 16), Math.floorDiv(bz, 16)));
 		return t == null || t.color(Math.floorMod(bx, 16), Math.floorMod(bz, 16)) == 0 ? fallback : t.height(Math.floorMod(bx, 16), Math.floorMod(bz, 16));
 	}
@@ -141,7 +142,7 @@ public final class WorldMap {
 	}
 
 	private Map<Long, MapTile> load(String dimension) {
-		Map<Long, MapTile> tiles = new HashMap<>();
+		Map<Long, MapTile> tiles = new java.util.concurrent.ConcurrentHashMap<>();
 
 		if (worldKey.isEmpty()) {
 			return tiles;

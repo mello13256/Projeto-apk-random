@@ -1,2 +1,2 @@
-net.minecraft.client.resources.MapTextureManager$MapInstance|invoke|new |putfield|getfield
-net.minecraft.client.resources.MapTextureManager|invoke|new 
+net.minecraft.client.resources.MapTextureManager$MapInstance|.
+net.minecraft.client.gui.components.AbstractWidget|GuiPipeline|blitSprite|getstatic

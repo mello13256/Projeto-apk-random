@@ -126,9 +126,9 @@ public final class WorldOverlay {
 			return;
 		}
 
-		java.util.List<dev.phantom.core.replay.PathRecording.Point> points = shown.points();
+		java.util.List<dev.phantom.core.replay.PathRecording.Point> points = shown.tail(path.trailLength.get().intValue() + 1);
 		String dimension = mc.level.dimension().identifier().toString();
-		int from = Math.max(1, points.size() - path.trailLength.get().intValue());
+		int from = 1;
 
 		for (int i = from; i < points.size(); i++) {
 			var a = points.get(i - 1);

@@ -63,6 +63,18 @@ public final class PathRecording {
 		return Collections.unmodifiableList(new ArrayList<>(points));
 	}
 
+	/** The last {@code n} points (copying only those), for trails drawn every frame. */
+	public synchronized List<Point> tail(int n) {
+		return new ArrayList<>(points.subList(Math.max(0, points.size() - n), points.size()));
+	}
+
+	/** Visits every point under the lock without copying the whole route. */
+	public synchronized void forEachPoint(java.util.function.Consumer<Point> visitor) {
+		for (Point p : points) {
+			visitor.accept(p);
+		}
+	}
+
 	public synchronized int size() {
 		return points.size();
 	}
