@@ -2,7 +2,6 @@ package dev.phantom.core.config;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -25,6 +24,7 @@ import com.google.gson.JsonParser;
 import dev.phantom.core.PhantomLogger;
 import dev.phantom.core.module.Module;
 import dev.phantom.core.module.ModuleManager;
+import dev.phantom.core.storage.AtomicFiles;
 
 /**
  * Persists global and per-module configuration as a single JSON document.
@@ -98,6 +98,17 @@ public final class ConfigurationManager {
 
 	public void save() throws IOException {
 		writeAtomically(file, gson.toJson(buildDocument()));
+	}
+
+	/** Saves and logs failures instead of throwing; for callers on the game thread. */
+	public boolean saveQuietly() {
+		try {
+			save();
+			return true;
+		} catch (IOException e) {
+			logger.error("Failed to save configuration " + file, e);
+			return false;
+		}
 	}
 
 	public void exportTo(Path target) throws IOException {
@@ -253,21 +264,7 @@ public final class ConfigurationManager {
 	}
 
 	private void writeAtomically(Path target, String content) throws IOException {
-		Path parent = target.toAbsolutePath().getParent();
-		Files.createDirectories(parent);
-		Path temp = Files.createTempFile(parent, target.getFileName().toString(), ".tmp");
-
-		try {
-			Files.writeString(temp, content, StandardCharsets.UTF_8);
-
-			try {
-				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-			} catch (AtomicMoveNotSupportedException e) {
-				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
-			}
-		} finally {
-			Files.deleteIfExists(temp);
-		}
+		AtomicFiles.write(target, content);
 	}
 
 	private Optional<Path> moveAside() {

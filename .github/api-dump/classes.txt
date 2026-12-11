@@ -31,3 +31,4 @@ net.minecraft.client.player.LocalPlayer
 net.minecraft.client.gui.components.EditBox
 net.minecraft.world.level.chunk.LevelChunk
 net.minecraft.world.level.ChunkPos
+# rerun: common jar on classpath

@@ -56,7 +56,7 @@ public class ConfigurationManagerTest {
 	}
 
 	private PhantomCore newCore(RecordingLogger logger, Module... modules) {
-		PhantomCore core = new PhantomCore(configFile(), logger, CLOCK);
+		PhantomCore core = new PhantomCore(configFile().getParent(), logger, CLOCK);
 
 		for (Module module : modules) {
 			core.registerModule(module);

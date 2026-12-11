@@ -25,15 +25,16 @@ jobs:
           ./gradlew compileClientJava --no-configuration-cache -q
       - name: Locate jars
         run: |
-          MC=$(find ~/.gradle .gradle -type f -name 'minecraft-*.jar' 2>/dev/null | grep -v sources | grep -iE 'merged|client' | head -n 1)
+          # Split source sets give separate common and client-only jars: use all of them.
+          MC=$(find ~/.gradle/caches/fabric-loom -type f -name 'minecraft-*.jar' 2>/dev/null | grep -v sources | paste -sd: -)
           echo "MC=$MC" >> "$GITHUB_ENV"
-          echo "Minecraft jar: $MC"
+          echo "Minecraft jars: $MC"
           find ~/.gradle .gradle -type f -name 'minecraft-*.jar' 2>/dev/null | head
       - name: List matching classes
         run: |
           PAT=$(grep -v '^#' .github/api-dump/patterns.txt | paste -sd'|' -)
           [ -z "$PAT" ] && exit 0
-          unzip -Z1 "$MC" | grep '\.class$' | grep -E "$PAT" | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | sort | head -n 1500
+          for j in ${MC//:/ }; do unzip -Z1 "$j"; done | grep '\.class$' | grep -E "$PAT" | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | sort | head -n 1500
       - name: javap
         run: |
           for c in $(grep -v '^#' .github/api-dump/classes.txt); do

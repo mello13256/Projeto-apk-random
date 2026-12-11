@@ -39,7 +39,7 @@ public class CoreBootstrapTest {
 
 	@Test
 	public void coreRegistersItsServices() {
-		PhantomCore core = new PhantomCore(temp.getRoot().toPath().resolve("phantom.json"), new RecordingLogger(), Clock.systemUTC());
+		PhantomCore core = new PhantomCore(temp.getRoot().toPath(), new RecordingLogger(), Clock.systemUTC());
 
 		assertSame(core.events(), core.services().require(EventBus.class));
 		assertSame(core.modules(), core.services().require(ModuleManager.class));
@@ -50,7 +50,7 @@ public class CoreBootstrapTest {
 	@Test
 	public void hudModuleBootsEnabledAndPersists() {
 		Path file = temp.getRoot().toPath().resolve("phantom.json");
-		PhantomCore core = new PhantomCore(file, new RecordingLogger(), Clock.systemUTC());
+		PhantomCore core = new PhantomCore(file.getParent(), new RecordingLogger(), Clock.systemUTC());
 		HudEssentialsModule hud = new HudEssentialsModule();
 		core.registerModule(hud);
 		core.start();
@@ -60,7 +60,7 @@ public class CoreBootstrapTest {
 		core.shutdown();
 		assertFalse(hud.isEnabled());
 
-		PhantomCore again = new PhantomCore(file, new RecordingLogger(), Clock.systemUTC());
+		PhantomCore again = new PhantomCore(file.getParent(), new RecordingLogger(), Clock.systemUTC());
 		HudEssentialsModule reloaded = new HudEssentialsModule();
 		again.registerModule(reloaded);
 		again.start();
@@ -72,7 +72,7 @@ public class CoreBootstrapTest {
 		Path blocker = temp.getRoot().toPath().resolve("not-a-dir");
 		Files.writeString(blocker, "file in the way");
 		RecordingLogger logger = new RecordingLogger();
-		PhantomCore core = new PhantomCore(blocker.resolve("phantom.json"), logger, Clock.systemUTC());
+		PhantomCore core = new PhantomCore(blocker, logger, Clock.systemUTC());
 		core.start();
 
 		assertFalse(core.save());
@@ -81,7 +81,7 @@ public class CoreBootstrapTest {
 
 	@Test
 	public void startTwiceIsRejected() {
-		PhantomCore core = new PhantomCore(temp.getRoot().toPath().resolve("phantom.json"), new RecordingLogger(), Clock.systemUTC());
+		PhantomCore core = new PhantomCore(temp.getRoot().toPath(), new RecordingLogger(), Clock.systemUTC());
 		core.start();
 		assertThrows(IllegalStateException.class, core::start);
 	}
