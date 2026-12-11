@@ -22,7 +22,7 @@ public final class WaypointsModule extends Module {
 	public static final String ID = "world.waypoints";
 
 	public final NumberSetting maxShown = addSetting(new NumberSetting("max_shown", "Waypoints shown", "How many of the nearest waypoints are listed.", 4, 1, 10, 1));
-	private final HudAnchor anchor = hudAnchor("list", 0.995, 0.35);
+	private final HudAnchor anchor = hudAnchor("list", 0.995, 0.5);
 
 	public WaypointsModule() {
 		super(ModuleDescriptor.builder(ID, "Waypoints", ModuleCategory.WORLD)

@@ -46,6 +46,7 @@ public final class PhantomClient implements ClientModInitializer {
 	private static KeyMapping hudEditorKey;
 	private static dev.phantom.client.game.EntityScanner entityScanner;
 	private static dev.phantom.client.advantage.AutoToolController autoTool;
+	private static dev.phantom.client.map.MapSampler mapSampler;
 
 	@Override
 	public void onInitializeClient() {
@@ -57,6 +58,8 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(new NotificationsModule());
 		core.registerModule(new dev.phantom.modules.performance.PerformanceLabModule());
 		core.registerModule(new dev.phantom.modules.world.WaypointsModule());
+		var minimap = new dev.phantom.modules.world.MinimapModule();
+		core.registerModule(minimap);
 		var observer = new dev.phantom.modules.entities.EntityObserverModule();
 		var awareness = new dev.phantom.modules.advantage.EntityAwarenessModule();
 		var autoToolModule = new dev.phantom.modules.advantage.AutoToolModule();
@@ -76,6 +79,7 @@ public final class PhantomClient implements ClientModInitializer {
 		autoTool = new dev.phantom.client.advantage.AutoToolController(autoToolModule);
 		BuiltinCommands.register(core, host);
 		dev.phantom.client.inventory.InventorySearchController.register(core, inventorySearch);
+		mapSampler = new dev.phantom.client.map.MapSampler(core.worldMap(), minimap);
 		dev.phantom.client.game.CompanionClient.register(core, FabricLoader.getInstance().getModContainer(MOD_ID)
 				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"));
 		registerKeyMappings();
@@ -101,6 +105,7 @@ public final class PhantomClient implements ClientModInitializer {
 		tracker.onClientTick(client);
 		entityScanner.tick(client);
 		autoTool.tick(client);
+		mapSampler.tick(client);
 		boolean free = client.gui.screen() == null;
 
 		while (openKey.consumeClick()) {

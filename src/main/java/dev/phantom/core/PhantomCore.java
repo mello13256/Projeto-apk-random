@@ -50,6 +50,7 @@ public final class PhantomCore {
 	private final HudManager hud;
 	private final AuthorizationPolicy authorization;
 	private final dev.phantom.core.world.WaypointStore waypoints;
+	private final dev.phantom.core.map.WorldMap worldMap;
 	private final dev.phantom.core.automation.AutomationEngine automation;
 	private final dev.phantom.core.perf.Profiler profiler = new dev.phantom.core.perf.Profiler();
 	private final dev.phantom.core.perf.FrameTimeRecorder frameTimes = new dev.phantom.core.perf.FrameTimeRecorder(600);
@@ -71,6 +72,7 @@ public final class PhantomCore {
 		this.profiles = new ProfileManager(configDir.resolve("profiles"), config, events, notifications, logger);
 		this.hud = new HudManager(logger);
 		this.waypoints = new dev.phantom.core.world.WaypointStore(configDir.resolve("worlds"), events, logger);
+		this.worldMap = new dev.phantom.core.map.WorldMap(configDir.resolve("worlds"), events, logger);
 		this.automation = new dev.phantom.core.automation.AutomationEngine(new JsonStore(configDir.resolve("workflows.json"), logger), events, modules,
 				profiles, context, notifications, commands, clock, logger);
 		this.authorization = new AuthorizationPolicy(events, permissions, modules, global.singleplayerAuthorization::get);
@@ -89,6 +91,7 @@ public final class PhantomCore {
 		services.register(HudManager.class, hud);
 		services.register(AuthorizationPolicy.class, authorization);
 		services.register(dev.phantom.core.world.WaypointStore.class, waypoints);
+		services.register(dev.phantom.core.map.WorldMap.class, worldMap);
 		services.register(dev.phantom.core.automation.AutomationEngine.class, automation);
 		services.register(dev.phantom.core.entity.EntityObservations.class, new dev.phantom.core.entity.EntityObservations());
 		services.register(dev.phantom.core.perf.Profiler.class, profiler);
@@ -141,6 +144,8 @@ public final class PhantomCore {
 			save();
 			modules.shutdown();
 		}
+
+		worldMap.close();
 	}
 
 	public Path configDir() {
@@ -213,6 +218,10 @@ public final class PhantomCore {
 
 	public dev.phantom.core.automation.AutomationEngine automation() {
 		return automation;
+	}
+
+	public dev.phantom.core.map.WorldMap worldMap() {
+		return worldMap;
 	}
 
 	public dev.phantom.core.world.WaypointStore waypoints() {

@@ -206,6 +206,20 @@ public final class WorldMap {
 		}
 	}
 
+	/** Saves everything and waits (bounded) for the writes; used on shutdown. */
+	public void close() {
+		saveAll();
+		saver.shutdown();
+
+		try {
+			if (!saver.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
+				logger.warn("Map save still running at shutdown");
+			}
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
 	/** Saves changed dimensions at most once a minute; called from the client tick. */
 	public synchronized void saveIfDue(long nowMillis) {
 		if (nowMillis - lastSave >= 60_000) {

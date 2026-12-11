@@ -24,11 +24,14 @@ final class WorldPage extends Container {
 	private final PhantomApp app;
 	private final TextField name = new TextField("Waypoint name", 32);
 	private int colorIndex;
+	private boolean showMap = true;
+	private final MapView mapView;
 
 	WorldPage(PhantomCore core, PhantomApp app) {
 		this.core = core;
 		this.app = app;
 		name.onSubmit(text -> create());
+		this.mapView = new MapView(core, app::invalidate);
 	}
 
 	static Waypoint addHere(PhantomCore core, String name, int color) {
@@ -54,6 +57,22 @@ final class WorldPage extends Container {
 		bounds(px, py, pw, ph);
 		clear();
 		WaypointStore store = core.waypoints();
+		add(new Button("Map", () -> {
+			showMap = true;
+			app.invalidate();
+		}).style(showMap ? Button.Style.PRIMARY : Button.Style.SECONDARY)).bounds(px, py, 44, 14);
+		add(new Button("Waypoints", () -> {
+			showMap = false;
+			app.invalidate();
+		}).style(showMap ? Button.Style.SECONDARY : Button.Style.PRIMARY)).bounds(px + 48, py, 60, 14);
+
+		if (showMap) {
+			buildMap(px, py + 18, pw, ph - 18);
+			return;
+		}
+
+		py += 18;
+		ph -= 18;
 		String world = store.isLoaded() ? store.loadedKey() : "not in a world";
 		add(new ProfilesPage.Heading("Waypoints · " + world)).bounds(px, py, pw, 12);
 
@@ -88,6 +107,26 @@ final class WorldPage extends Container {
 				.tooltip("Writes config/phantom/exports/waypoints-<world>.json")).bounds(px + pw - 112, by, 54, 14);
 		add(new Button("Import", this::importLatest).enabledWhen(store::isLoaded)
 				.tooltip("Adds waypoints from the newest .json in config/phantom/imports/")).bounds(px + pw - 54, by, 54, 14);
+	}
+
+	private static final String[] DIMENSIONS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"};
+
+	private void buildMap(int px, int py, int pw, int ph) {
+		add(mapView).bounds(px, py, pw, ph - 18);
+		int by = py + ph - 14;
+		String dim = mapView.dimension();
+		add(new Button(() -> dim.replace("minecraft:", "").replace('_', ' '), () -> {
+			int i = java.util.Arrays.asList(DIMENSIONS).indexOf(mapView.dimension());
+			mapView.setDimension(DIMENSIONS[(i + 1) % DIMENSIONS.length]);
+			app.invalidate();
+		}).tooltip("Switch dimension")).bounds(px, by, 80, 14);
+		add(new Button("Center on me", () -> {
+			mapView.recenter();
+			app.invalidate();
+		})).bounds(px + 84, by, 70, 14);
+		add(new Label(core.worldMap().tileCount(mapView.dimension()) + " chunks explored")).bounds(px + 160, by + 3, 140, 10);
+		add(name).bounds(px + pw - 180, by, 120, 14);
+		add(new Button("Add here", this::create).style(Button.Style.PRIMARY).enabledWhen(core.waypoints()::isLoaded)).bounds(px + pw - 56, by, 56, 14);
 	}
 
 	private void export() {

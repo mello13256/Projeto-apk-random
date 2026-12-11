@@ -38,6 +38,8 @@ public final class RenderPreviews {
 		core.registerModule(new EntityAwarenessModule());
 		core.registerModule(new AutoToolModule());
 		core.registerModule(new FlightModule());
+		core.registerModule(new dev.phantom.modules.world.MinimapModule());
+		core.registerModule(new dev.phantom.modules.inventory.InventorySearchModule());
 		core.start();
 		core.context().update(new GameContext(GameContext.Environment.SINGLEPLAYER, "New World", "minecraft:overworld", "survival"));
 		core.modules().enable(EntityObserverModule.ID);
@@ -53,6 +55,17 @@ public final class RenderPreviews {
 		}
 
 		var game = core.hud().game();
+		fillSyntheticTerrain(core.worldMap());
+		game.x = 20.5;
+		game.z = -14.5;
+		game.y = 70;
+		game.blockX = 20;
+		game.blockY = 70;
+		game.blockZ = -15;
+		game.yaw = 35;
+		game.dimension = "minecraft:overworld";
+		core.waypoints().add("Base", 60, 68, 30, "minecraft:overworld", 0xFF55D6E8);
+		core.waypoints().add("Mine", -90, 40, -70, "minecraft:overworld", 0xFFE879F9);
 		game.inWorld = true;
 		game.fps = 132;
 		game.frameMillis = 7.6;
@@ -73,6 +86,7 @@ public final class RenderPreviews {
 
 		render(new CommandPaletteUi(core, host), out.resolve("palette.png"));
 		renderInventory(out.resolve("inventory_search.png"));
+		renderHud(core, out.resolve("hud.png"));
 		System.out.println("Previews written to " + out.toAbsolutePath());
 	}
 
@@ -139,6 +153,60 @@ public final class RenderPreviews {
 		});
 		overlay.layout(left, top, 176, 222, c.height());
 		overlay.render(c, slots, -1, -1, 0);
+		ImageIO.write(image, "png", new File(file.toString()));
+	}
+
+	private static double noise(double x, double z) {
+		return Math.sin(x * 0.045 + Math.cos(z * 0.031) * 2) * 0.6 + Math.sin(z * 0.052 + x * 0.013) * 0.5 + Math.sin((x + z) * 0.11) * 0.18;
+	}
+
+	/** Fake terrain (water, beaches, grass, forest, stone) so the map views can be previewed outside the game. */
+	private static void fillSyntheticTerrain(dev.phantom.core.map.WorldMap map) {
+		for (int cx = -14; cx <= 14; cx++) {
+			for (int cz = -10; cz <= 10; cz++) {
+				if (Math.hypot(cx, cz) > 12.5 + Math.sin(cx * 0.7 + cz) * 1.5) {
+					continue;
+				}
+
+				int[] colors = new int[256];
+				short[] heights = new short[256];
+
+				for (int lz = 0; lz < 16; lz++) {
+					for (int lx = 0; lx < 16; lx++) {
+						int bx = cx * 16 + lx;
+						int bz = cz * 16 + lz;
+						int h = (int) Math.round(64 + noise(bx, bz) * 14);
+						int north = (int) Math.round(64 + noise(bx, bz - 1) * 14);
+						int rgb;
+
+						if (h < 62) {
+							int depth = 62 - h;
+							rgb = depth < 2 ? 0x4C6CFF : depth < 6 ? 0x3F5BD8 : 0x3349B0;
+						} else {
+							boolean forest = Math.sin(bx * 0.21) * Math.cos(bz * 0.17) > 0.35;
+							rgb = h < 64 ? 0xF7E9A3 : h > 75 ? 0x8F8F8F : forest ? 0x007C00 : 0x7FB238;
+							double shade = north > h ? 0.71 : north < h ? 1.0 : 0.86;
+							rgb = ((int) (((rgb >> 16) & 255) * shade) << 16) | ((int) (((rgb >> 8) & 255) * shade) << 8) | (int) ((rgb & 255) * shade);
+						}
+
+						colors[lz * 16 + lx] = 0xFF000000 | rgb;
+						heights[lz * 16 + lx] = (short) h;
+					}
+				}
+
+				map.put("minecraft:overworld", cx, cz, new dev.phantom.core.map.MapTile(colors, heights));
+			}
+		}
+	}
+
+	private static void renderHud(PhantomCore core, Path file) throws Exception {
+		BufferedImage image = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_ARGB);
+		var g = image.createGraphics();
+		g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x6E9BC9), 0, 1080, new java.awt.Color(0x4C7A3A)));
+		g.fillRect(0, 0, 1920, 1080);
+		g.dispose();
+		Java2DCanvas canvas = new Java2DCanvas(image, 4);
+		core.hud().render(canvas);
 		ImageIO.write(image, "png", new File(file.toString()));
 	}
 }
