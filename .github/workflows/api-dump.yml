@@ -1,0 +1,47 @@
+name: API dump (javap of Minecraft 26.4 classes)
+
+# Prints real class signatures from the Minecraft jar that Loom resolves, so code is
+# written against verified APIs. Output goes to the job log only.
+on:
+  workflow_dispatch:
+    inputs:
+      patterns:
+        description: "Regex over class entry names to list (e.g. 'gui/screens/inventory|MapColor')"
+        required: false
+        default: ''
+      classes:
+        description: "Space-separated fully qualified classes for javap -protected"
+        required: false
+        default: ''
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve Minecraft
+        run: |
+          chmod +x gradlew
+          ./gradlew compileClientJava --no-configuration-cache -q
+      - name: Locate jars
+        run: |
+          MC=$(find ~/.gradle .gradle -type f -name 'minecraft-*.jar' 2>/dev/null | grep -v sources | grep -iE 'merged|client' | head -n 1)
+          echo "MC=$MC" >> "$GITHUB_ENV"
+          echo "Minecraft jar: $MC"
+          find ~/.gradle .gradle -type f -name 'minecraft-*.jar' 2>/dev/null | head
+      - name: List matching classes
+        if: inputs.patterns != ''
+        run: |
+          unzip -Z1 "$MC" | grep '\.class$' | grep -E "${{ inputs.patterns }}" | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | sort | head -n 1500
+      - name: javap
+        if: inputs.classes != ''
+        run: |
+          for c in ${{ inputs.classes }}; do
+            echo "=================== $c"
+            javap -protected -cp "$MC" "$c" 2>&1 | head -n 400
+          done
