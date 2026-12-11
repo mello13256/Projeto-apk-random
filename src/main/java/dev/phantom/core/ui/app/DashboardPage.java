@@ -70,7 +70,10 @@ final class DashboardPage extends Container {
 	private void drawFpsChart(Canvas c, UiContext ui, int x, int y, int w, int h) {
 		MetricsHistory.Series fps = core.metrics().fps;
 		String now = Math.round(fps.latest()) + " fps";
-		c.text(now, x + w - c.textWidth(now) - 12, y - 13, PhantomTheme.textMuted(), false);
+		// The card title sits on the left of the same row: show the value only when both fit.
+		if (w >= c.textWidth("Frame rate") + c.textWidth(now) + 40) {
+			c.text(now, x + w - c.textWidth(now) - 12, y - 13, PhantomTheme.textMuted(), false);
+		}
 
 		if (fps.size() < 2) {
 			c.text("Collecting…", x, y + h / 2 - 4, PhantomTheme.textMuted(), false);
@@ -180,10 +183,16 @@ final class DashboardPage extends Container {
 		c.text(used + " / " + max + " MB", x + 24, sy + 13, PhantomTheme.textMuted(), false);
 		MetricsHistory.Series mem = core.metrics().memoryMb;
 		int n = mem.normalised(buffer, Math.max(1, max));
-		int sparkX = x + w / 2;
-		Shapes.areaChart(c, sparkX, sy + 5, w / 4.0, stripH - 10, buffer, n, PhantomTheme.PINK, false);
 		String pct = Math.round(100.0 * used / max) + "%";
 		int pw = c.textWidth(pct) + 10;
+		// The sparkline fills the space between the text and the % pill, and is skipped when there is none.
+		int sparkX = x + 24 + c.textWidth(used + " / " + max + " MB") + 8;
+		int sparkW = x + w - pw - 12 - sparkX;
+
+		if (sparkW >= 16) {
+			Shapes.areaChart(c, sparkX, sy + 5, sparkW, stripH - 10, buffer, n, PhantomTheme.PINK, false);
+		}
+
 		Shapes.roundRect(c, x + w - pw - 6, sy + 7, pw, 10, 5, Colors.withAlpha(ui.accent(), 0.35f));
 		c.text(pct, x + w - pw - 1, sy + 8, PhantomTheme.text(), false);
 	}

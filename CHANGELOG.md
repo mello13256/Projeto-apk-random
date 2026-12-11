@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.5.1-beta] — 2026-12-11
+
+### Desempenho
+- **Causa do lag:** no 26.4, cada elemento novo da GUI é comparado com todos os anteriores (`GuiRenderState.hasIntersection`), então o custo cresce com o quadrado da quantidade de elementos. O minimap desenhava um retângulo por trecho de cor; em terreno real eram milhares por frame, 17–19 ms por frame.
+- **Minimap e mapa do mundo** agora são uma textura GPU cada (mesmo caminho das texturas de mapa do vanilla): 27 µs por frame.
+- **Cantos arredondados, círculos e contornos** usam máscaras em textura: 7 elementos em vez de 33 a 68.
+- **Gráficos, gauge, anéis e radar** são pintados em buffer e mostrados como uma imagem, repintada só quando os dados mudam.
+- **Cada widget do HUD numa camada própria** (`nextStratum`).
+- **Mapa:** leitura sem lock, consulta de tile uma vez por chunk, chunks iguais não redesenham a vista, amostragem com orçamento de 1,5 ms por tick.
+- **Rota gravada:** nada de cópias da rota inteira a cada frame.
+- **Medição no teste do jogo** (mundo normal, mesma caminhada, perfil JFR):
+
+  | Versão | FPS sem módulos | FPS com módulos padrão | Overhead | CPU com PHANTOM na pilha |
+  |---|---|---|---|---|
+  | antes | 18,8 | 13,7 | +20 ms/frame | 30,6% |
+  | depois | 25,1 | 26,9 | ruído | 1,8% |
+
+  Os FPS são do CI com renderização por software. Os dois mundos são aleatórios, então só vale comparar dentro de cada linha.
+
+### Corrigido
+- **Textos sobrepostos em janelas pequenas:** título do gráfico, barra do Heap e rodapé do mapa.
+
 ## [0.5.0-beta] — 2026-12-11
 
 ### Adicionado

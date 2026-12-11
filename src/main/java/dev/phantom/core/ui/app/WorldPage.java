@@ -124,7 +124,11 @@ final class WorldPage extends Container {
 			mapView.recenter();
 			app.invalidate();
 		})).bounds(px + 84, by, 70, 14);
-		add(new Label(core.worldMap().tileCount(mapView.dimension()) + " chunks explored")).bounds(px + 160, by + 3, 140, 10);
+		int labelSpace = pw - 180 - 4 - 160;
+
+		if (labelSpace >= 60) {
+			add(new Label(core.worldMap().tileCount(mapView.dimension()) + " chunks")).bounds(px + 160, by + 3, labelSpace, 10);
+		}
 		add(name).bounds(px + pw - 180, by, 120, 14);
 		add(new Button("Add here", this::create).style(Button.Style.PRIMARY).enabledWhen(core.waypoints()::isLoaded)).bounds(px + pw - 56, by, 56, 14);
 	}
