@@ -14,7 +14,7 @@ final class Label extends Widget {
 	private final int wrapWidth;
 
 	Label(String text) {
-		this(text, PhantomTheme.TEXT_MUTED, 0);
+		this(text, PhantomTheme.textMuted(), 0);
 	}
 
 	Label(String text, int color, int wrapWidth) {

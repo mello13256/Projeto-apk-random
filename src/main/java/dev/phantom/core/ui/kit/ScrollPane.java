@@ -81,7 +81,7 @@ public class ScrollPane extends Container {
 		if (maxScroll() > 0) {
 			int barH = Math.max(12, height * height / Math.max(1, contentHeight));
 			int barY = y + (int) Math.round((height - barH) * (scroll / maxScroll()));
-			canvas.panel(x + width - 3, barY, 2, barH, draggingBar ? PhantomTheme.TEXT_MUTED : PhantomTheme.DIVIDER);
+			canvas.panel(x + width - 3, barY, 2, barH, draggingBar ? PhantomTheme.textMuted() : PhantomTheme.divider());
 		}
 
 		// Tooltips of clipped-out children must not leak: hovered() already requires the mouse to be over them,

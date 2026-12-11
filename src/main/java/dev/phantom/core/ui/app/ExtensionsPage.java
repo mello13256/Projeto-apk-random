@@ -33,7 +33,7 @@ final class ExtensionsPage extends Container {
 
 		if (entries.isEmpty()) {
 			list.place(new Label("No extensions installed. Extensions are Fabric mods that declare a 'phantom:extension' entrypoint; see EXTENSION_API.md.",
-					PhantomTheme.TEXT_MUTED, pw - 10), 0, 0, pw - 10, 30);
+					PhantomTheme.textMuted(), pw - 10), 0, 0, pw - 10, 30);
 			return;
 		}
 
@@ -70,18 +70,18 @@ final class ExtensionsPage extends Container {
 
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
-			canvas.panel(x, y, width, height, PhantomTheme.SURFACE);
+			canvas.panel(x, y, width, height, PhantomTheme.surface());
 			int color = switch (entry.status()) {
-				case LOADED -> PhantomTheme.SUCCESS;
-				case PENDING_APPROVAL -> PhantomTheme.SECONDARY;
-				default -> PhantomTheme.WARNING;
+				case LOADED -> PhantomTheme.success();
+				case PENDING_APPROVAL -> PhantomTheme.info();
+				default -> PhantomTheme.warning();
 			};
-			canvas.text(entry.descriptor().name() + "  " + entry.descriptor().version(), x + 6, y + 5, PhantomTheme.TEXT, false);
+			canvas.text(entry.descriptor().name() + "  " + entry.descriptor().version(), x + 6, y + 5, PhantomTheme.text(), false);
 			canvas.text(entry.status().name().replace('_', ' '), x + width - 140, y + 5, color, false);
 			String perms = entry.descriptor().permissions().isEmpty() ? "no permissions"
 					: entry.descriptor().permissions().stream().map(Enum::name).sorted().collect(Collectors.joining(", "));
 			String detail = entry.detail().isEmpty() ? "Permissions: " + perms : entry.detail();
-			canvas.text(canvas.ellipsize(detail, width - 80), x + 6, y + 18, PhantomTheme.TEXT_MUTED, false);
+			canvas.text(canvas.ellipsize(detail, width - 80), x + 6, y + 18, PhantomTheme.textMuted(), false);
 		}
 	}
 }

@@ -62,8 +62,8 @@ public final class NotificationsModule extends Module {
 		@Override
 		public void render(Canvas canvas, GameSnapshot game, int x, int y, int width, int height) {
 			if (shown.isEmpty()) {
-				canvas.panel(x, y, W, H, Colors.withAlpha(PhantomTheme.SURFACE, 0.6f));
-				canvas.text("Notifications appear here", x + 6, y + 7, PhantomTheme.TEXT_MUTED, false);
+				canvas.panel(x, y, W, H, Colors.withAlpha(PhantomTheme.surface(), 0.6f));
+				canvas.text("Notifications appear here", x + 6, y + 7, PhantomTheme.textMuted(), false);
 				return;
 			}
 
@@ -76,14 +76,14 @@ public final class NotificationsModule extends Module {
 				float alpha = age > window - 400 ? Math.max(0f, (window - age) / 400f) : Math.min(1f, age / 150f);
 				int ty = y + i * (H + 3);
 				int color = switch (n.level()) {
-					case SUCCESS -> PhantomTheme.SUCCESS;
-					case WARNING, ERROR -> PhantomTheme.WARNING;
+					case SUCCESS -> PhantomTheme.success();
+					case WARNING, ERROR -> PhantomTheme.warning();
 					default -> PhantomTheme.accent();
 				};
-				canvas.panel(x, ty, W, H, Colors.fade(Colors.withAlpha(PhantomTheme.SURFACE, 0.92f), alpha));
+				canvas.panel(x, ty, W, H, Colors.fade(Colors.withAlpha(PhantomTheme.surface(), 0.92f), alpha));
 				canvas.fill(x, ty + 2, x + 2, ty + H - 2, Colors.fade(color, alpha));
-				canvas.text(canvas.ellipsize(n.title(), W - 10), x + 6, ty + 3, Colors.fade(PhantomTheme.TEXT, alpha), false);
-				canvas.text(canvas.ellipsize(n.message(), W - 10), x + 6, ty + 12, Colors.fade(PhantomTheme.TEXT_MUTED, alpha), false);
+				canvas.text(canvas.ellipsize(n.title(), W - 10), x + 6, ty + 3, Colors.fade(PhantomTheme.text(), alpha), false);
+				canvas.text(canvas.ellipsize(n.message(), W - 10), x + 6, ty + 12, Colors.fade(PhantomTheme.textMuted(), alpha), false);
 			}
 		}
 	}

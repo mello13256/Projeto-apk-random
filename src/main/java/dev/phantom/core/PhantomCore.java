@@ -50,6 +50,7 @@ public final class PhantomCore {
 	private final HudManager hud;
 	private final AuthorizationPolicy authorization;
 	private final dev.phantom.core.world.WaypointStore waypoints;
+	private final dev.phantom.core.automation.AutomationEngine automation;
 	private final dev.phantom.core.perf.Profiler profiler = new dev.phantom.core.perf.Profiler();
 	private final dev.phantom.core.perf.FrameTimeRecorder frameTimes = new dev.phantom.core.perf.FrameTimeRecorder(600);
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
@@ -69,6 +70,8 @@ public final class PhantomCore {
 		this.profiles = new ProfileManager(configDir.resolve("profiles"), config, events, notifications, logger);
 		this.hud = new HudManager(logger);
 		this.waypoints = new dev.phantom.core.world.WaypointStore(configDir.resolve("worlds"), events, logger);
+		this.automation = new dev.phantom.core.automation.AutomationEngine(new JsonStore(configDir.resolve("workflows.json"), logger), events, modules,
+				profiles, context, notifications, commands, clock, logger);
 		this.authorization = new AuthorizationPolicy(events, permissions, modules, global.singleplayerAuthorization::get);
 		this.extensions = new ExtensionManager(new JsonStore(configDir.resolve("extensions.json"), logger), modules, events, notifications, commands, logger);
 
@@ -85,6 +88,7 @@ public final class PhantomCore {
 		services.register(HudManager.class, hud);
 		services.register(AuthorizationPolicy.class, authorization);
 		services.register(dev.phantom.core.world.WaypointStore.class, waypoints);
+		services.register(dev.phantom.core.automation.AutomationEngine.class, automation);
 		services.register(dev.phantom.core.entity.EntityObservations.class, new dev.phantom.core.entity.EntityObservations());
 		services.register(dev.phantom.core.perf.Profiler.class, profiler);
 		services.register(dev.phantom.core.perf.FrameTimeRecorder.class, frameTimes);
@@ -115,6 +119,8 @@ public final class PhantomCore {
 		modules.initializeAll();
 		LoadReport report = config.load();
 		profiles.load();
+		global.refreshTheme();
+		automation.load();
 
 		if (report.outcome() == LoadReport.Outcome.RECOVERED) {
 			notifications.warn("Configuration recovered", "The config file was unreadable; defaults applied and the original was backed up.");
@@ -198,6 +204,10 @@ public final class PhantomCore {
 
 	public dev.phantom.core.perf.FrameTimeRecorder frameTimes() {
 		return frameTimes;
+	}
+
+	public dev.phantom.core.automation.AutomationEngine automation() {
+		return automation;
 	}
 
 	public dev.phantom.core.world.WaypointStore waypoints() {

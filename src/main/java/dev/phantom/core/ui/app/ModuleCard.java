@@ -43,7 +43,7 @@ final class ModuleCard extends Container {
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		boolean hover = ui.hovered(this);
 		boolean on = module.isEnabled();
-		canvas.panel(x, y, width, height, hover ? 0xFF1C2033 : PhantomTheme.SURFACE);
+		canvas.panel(x, y, width, height, hover ? 0xFF1C2033 : PhantomTheme.surface());
 
 		if (on) {
 			canvas.fill(x, y + 3, x + 2, y + height - 3, ui.accent());
@@ -51,8 +51,8 @@ final class ModuleCard extends Container {
 
 		String state = !modules.isReady(module.id()) ? "Unavailable"
 				: !modules.permissionState(module).allowsOperation() ? "Locked" : module.descriptor().category().displayName();
-		canvas.text(canvas.ellipsize(state, width - 36), x + 7, y + 7, Colors.fade(PhantomTheme.TEXT_MUTED, 0.9f), false);
-		canvas.text(canvas.ellipsize(module.descriptor().displayName(), width - 26), x + 7, y + height - 14, on ? PhantomTheme.TEXT : Colors.fade(PhantomTheme.TEXT, 0.7f), false);
+		canvas.text(canvas.ellipsize(state, width - 36), x + 7, y + 7, Colors.fade(PhantomTheme.textMuted(), 0.9f), false);
+		canvas.text(canvas.ellipsize(module.descriptor().displayName(), width - 26), x + 7, y + height - 14, on ? PhantomTheme.text() : Colors.fade(PhantomTheme.text(), 0.7f), false);
 	}
 
 	@Override

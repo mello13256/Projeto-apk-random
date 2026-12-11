@@ -71,12 +71,12 @@ public class Button extends Widget {
 				text = 0xFFFF9AA2;
 			}
 			case GHOST -> {
-				background = isSelected ? Colors.withAlpha(accent, 0.18f) : (hover ? PhantomTheme.SURFACE_RAISED : 0);
-				text = isSelected ? accent : (hover ? PhantomTheme.TEXT : PhantomTheme.TEXT_MUTED);
+				background = isSelected ? Colors.withAlpha(accent, 0.18f) : (hover ? PhantomTheme.surfaceRaised() : 0);
+				text = isSelected ? accent : (hover ? PhantomTheme.text() : PhantomTheme.textMuted());
 			}
 			default -> {
-				background = isSelected ? Colors.withAlpha(accent, 0.22f) : (hover ? 0xFF232840 : PhantomTheme.SURFACE_RAISED);
-				text = isSelected ? accent : PhantomTheme.TEXT;
+				background = isSelected ? Colors.withAlpha(accent, 0.22f) : (hover ? 0xFF232840 : PhantomTheme.surfaceRaised());
+				text = isSelected ? accent : PhantomTheme.text();
 			}
 		}
 

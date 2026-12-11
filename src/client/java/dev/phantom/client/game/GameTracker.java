@@ -52,6 +52,7 @@ public final class GameTracker {
 
 	/** Called once per frame from the HUD element, before HUD widgets render. */
 	public void onFrame(Minecraft mc) {
+		core.global().refreshTheme();
 		GameSnapshot game = core.hud().game();
 		long now = System.nanoTime();
 		frames.frame(now);

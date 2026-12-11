@@ -72,12 +72,12 @@ public final class PerformanceLabModule extends Module {
 				lastStats = now;
 			}
 
-			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.SURFACE, 0.75f));
+			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.75f));
 			int gy = y + 3;
 
 			if (m.showStats.get()) {
 				String line = String.format(Locale.ROOT, "%.0f fps  low %.0f  p99 %.1fms  stutter %d", stats.averageFps(), stats.onePercentLowFps(), stats.p99Ms(), stats.stutters());
-				canvas.text(canvas.ellipsize(line, width - 8), x + 4, gy, PhantomTheme.TEXT, false);
+				canvas.text(canvas.ellipsize(line, width - 8), x + 4, gy, PhantomTheme.text(), false);
 				gy += canvas.lineHeight() + 3;
 			}
 
@@ -92,7 +92,7 @@ public final class PerformanceLabModule extends Module {
 				float ms = recorder.sample(i);
 				int barH = Math.max(1, (int) Math.round(Math.min(1, ms / ceiling) * H));
 				int color = ms >= FrameTimeRecorder.STUTTER_MIN_MS && ms >= stats.medianMs() * FrameTimeRecorder.STUTTER_FACTOR
-						? PhantomTheme.WARNING : (ms > 16.7 ? PhantomTheme.SECONDARY : PhantomTheme.SUCCESS);
+						? PhantomTheme.warning() : (ms > 16.7 ? PhantomTheme.info() : PhantomTheme.success());
 				int bx = x + width - 5 - i;
 				canvas.fill(bx, baseY - barH, bx + 1, baseY, color);
 			}

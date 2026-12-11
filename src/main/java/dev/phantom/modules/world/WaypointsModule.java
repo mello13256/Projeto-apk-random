@@ -77,10 +77,10 @@ public final class WaypointsModule extends Module {
 
 		@Override
 		public void render(Canvas canvas, GameSnapshot game, int x, int y, int width, int height) {
-			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.SURFACE, 0.7f));
+			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.7f));
 
 			if (shown.isEmpty()) {
-				canvas.text("No waypoints here", x + 6, y + 3, PhantomTheme.TEXT_MUTED, false);
+				canvas.text("No waypoints here", x + 6, y + 3, PhantomTheme.textMuted(), false);
 				return;
 			}
 
@@ -88,7 +88,7 @@ public final class WaypointsModule extends Module {
 				Waypoint w = shown.get(i);
 				int ty = y + 4 + i * (canvas.lineHeight() + 2);
 				canvas.fill(x + 3, ty + 2, x + 6, ty + 5, w.color());
-				canvas.text(line(w, game), x + 9, ty, PhantomTheme.TEXT, false);
+				canvas.text(line(w, game), x + 9, ty, PhantomTheme.text(), false);
 			}
 		}
 	}

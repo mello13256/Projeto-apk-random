@@ -16,6 +16,7 @@ public final class AppState {
 		MODULES("Modules"),
 		WORLD("World"),
 		PERFORMANCE("Performance"),
+		AUTOMATION("Automation"),
 		PROFILES("Profiles"),
 		EXTENSIONS("Extensions"),
 		SETTINGS("Settings");

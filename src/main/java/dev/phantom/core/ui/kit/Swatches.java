@@ -28,7 +28,7 @@ public class Swatches extends Widget {
 			int color = setting.presets().get(i);
 
 			if (color == setting.get()) {
-				canvas.outline(sx - 2, sy - 2, SIZE + 4, SIZE + 4, PhantomTheme.TEXT);
+				canvas.outline(sx - 2, sy - 2, SIZE + 4, SIZE + 4, PhantomTheme.text());
 			}
 
 			canvas.panel(sx, sy, SIZE, SIZE, color);

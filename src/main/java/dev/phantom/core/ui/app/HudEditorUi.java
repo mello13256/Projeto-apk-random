@@ -69,7 +69,7 @@ public final class HudEditorUi extends UiRoot {
 
 			if (hover || !active) {
 				String label = p.widget().name() + (active ? "" : " (hidden in game)");
-				canvas.text(label, p.x(), Math.max(0, p.y() - 11), PhantomTheme.TEXT, true);
+				canvas.text(label, p.x(), Math.max(0, p.y() - 11), PhantomTheme.text(), true);
 			}
 		}
 
@@ -81,7 +81,7 @@ public final class HudEditorUi extends UiRoot {
 			canvas.fill(0, guideY, canvas.width(), guideY + 1, ui.accent());
 		}
 
-		canvas.centeredText("Drag elements to move them · Esc or Done to finish", canvas.width() / 2, 6, PhantomTheme.TEXT);
+		canvas.centeredText("Drag elements to move them · Esc or Done to finish", canvas.width() / 2, 6, PhantomTheme.text());
 	}
 
 	private static boolean contains(Placed p, double mx, double my) {

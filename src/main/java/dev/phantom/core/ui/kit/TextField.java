@@ -54,12 +54,12 @@ public class TextField extends Widget {
 	protected void draw(Canvas canvas, UiContext ui) {
 		boolean focus = isFocused();
 		canvas.panel(x, y, width, height, 0xFF0E1019);
-		canvas.outline(x, y, width, height, focus ? Colors.withAlpha(ui.accent(), 0.8f) : PhantomTheme.DIVIDER);
+		canvas.outline(x, y, width, height, focus ? Colors.withAlpha(ui.accent(), 0.8f) : PhantomTheme.divider());
 		int textY = y + (height - canvas.lineHeight()) / 2 + 1;
 		int inner = width - 8;
 
 		if (text.isEmpty() && !focus) {
-			canvas.text(canvas.ellipsize(placeholder, inner), x + 4, textY, PhantomTheme.TEXT_MUTED, false);
+			canvas.text(canvas.ellipsize(placeholder, inner), x + 4, textY, PhantomTheme.textMuted(), false);
 			return;
 		}
 
@@ -81,11 +81,11 @@ public class TextField extends Widget {
 			canvas.fill(x + 4, textY - 1, x + 4 + canvas.textWidth(visibleText), textY + canvas.lineHeight(), Colors.withAlpha(ui.accent(), 0.35f));
 		}
 
-		canvas.text(visibleText, x + 4, textY, PhantomTheme.TEXT, false);
+		canvas.text(visibleText, x + 4, textY, PhantomTheme.text(), false);
 
 		if (focus && (ui.now() / 500_000_000L) % 2 == 0) {
 			int cx = x + 4 + canvas.textWidth(before.substring(start));
-			canvas.fill(cx, textY - 1, cx + 1, textY + canvas.lineHeight() - 1, PhantomTheme.TEXT);
+			canvas.fill(cx, textY - 1, cx + 1, textY + canvas.lineHeight() - 1, PhantomTheme.text());
 		}
 	}
 

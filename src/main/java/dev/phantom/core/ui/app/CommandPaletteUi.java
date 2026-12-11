@@ -72,11 +72,11 @@ public final class CommandPaletteUi extends UiRoot {
 		int listH = Math.max(1, Math.min(ROWS, results.size())) * ROW_H;
 		int boxH = 28 + listH + 16;
 		canvas.panel(boxX, boxY, boxW, boxH, 0xF5121521);
-		canvas.outline(boxX, boxY, boxW, boxH, PhantomTheme.DIVIDER);
+		canvas.outline(boxX, boxY, boxW, boxH, PhantomTheme.divider());
 		int ry = boxY + 26;
 
 		if (results.isEmpty()) {
-			canvas.text("No matching command", boxX + 10, ry + 3, PhantomTheme.TEXT_MUTED, false);
+			canvas.text("No matching command", boxX + 10, ry + 3, PhantomTheme.textMuted(), false);
 		}
 
 		int start = first();
@@ -91,12 +91,12 @@ public final class CommandPaletteUi extends UiRoot {
 			}
 
 			String star = m.favourite() ? "★ " : "";
-			canvas.text(canvas.ellipsize(star + m.command().title(), boxW - 100), boxX + 10, rowY + 3, isSelected ? PhantomTheme.TEXT : Colors.fade(PhantomTheme.TEXT, 0.85f), false);
+			canvas.text(canvas.ellipsize(star + m.command().title(), boxW - 100), boxX + 10, rowY + 3, isSelected ? PhantomTheme.text() : Colors.fade(PhantomTheme.text(), 0.85f), false);
 			String cat = m.command().category();
-			canvas.text(cat, boxX + boxW - 10 - canvas.textWidth(cat), rowY + 3, PhantomTheme.TEXT_MUTED, false);
+			canvas.text(cat, boxX + boxW - 10 - canvas.textWidth(cat), rowY + 3, PhantomTheme.textMuted(), false);
 		}
 
-		canvas.text("↑↓ move   Enter run   Tab favourite   Esc close", boxX + 10, boxY + boxH - 12, PhantomTheme.TEXT_MUTED, false);
+		canvas.text("↑↓ move   Enter run   Tab favourite   Esc close", boxX + 10, boxY + boxH - 12, PhantomTheme.textMuted(), false);
 	}
 
 	@Override

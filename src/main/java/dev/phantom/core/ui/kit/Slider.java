@@ -28,7 +28,7 @@ public class Slider extends Widget {
 		canvas.panel(x, trackY, filled + 2, 3, ui.accent());
 		int knobX = x + filled - 2;
 		canvas.panel(knobX, trackY - 3, 6, 9, ui.hovered(this) ? 0xFFFFFFFF : 0xFFE6E8F2);
-		canvas.text(value, x + trackW + 4, y + (height - canvas.lineHeight()) / 2 + 1, Colors.fade(PhantomTheme.TEXT, 0.9f), false);
+		canvas.text(value, x + trackW + 4, y + (height - canvas.lineHeight()) / 2 + 1, Colors.fade(PhantomTheme.text(), 0.9f), false);
 	}
 
 	/** Space reserved on the right for the value label, fixed so dragging maps consistently. */

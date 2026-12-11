@@ -118,7 +118,7 @@ public final class HudEssentialsModule extends Module {
 			float opacity = (float) (m.backgroundOpacity.get() / 100.0);
 
 			if (opacity > 0) {
-				canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.SURFACE, opacity));
+				canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), opacity));
 			}
 
 			canvas.fill(x, y + 1, x + 2, y + height - 1, PhantomTheme.accent());
@@ -126,8 +126,8 @@ public final class HudEssentialsModule extends Module {
 
 			for (int i = 0; i < count; i++) {
 				int ty = y + PAD + i * lineH;
-				canvas.text(labels[i], x + 2 + PAD, ty, PhantomTheme.TEXT_MUTED, false);
-				canvas.text(values[i], x + 2 + PAD + labelW + 6, ty, PhantomTheme.TEXT, false);
+				canvas.text(labels[i], x + 2 + PAD, ty, PhantomTheme.textMuted(), false);
+				canvas.text(values[i], x + 2 + PAD + labelW + 6, ty, PhantomTheme.text(), false);
 			}
 		}
 	}

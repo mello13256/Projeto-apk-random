@@ -44,6 +44,11 @@ public final class BuiltinCommands {
 						() -> core.profiles().switchTo(profile), () -> !profile.equals(core.profiles().active())));
 			}
 
+			for (var workflow : core.automation().workflows()) {
+				commands.add(new Command("workflow.run." + workflow.id(), "Run workflow: " + workflow.name(), "Automation",
+						List.of("automation " + workflow.name()), () -> core.automation().run(workflow, "palette"), null));
+			}
+
 			for (var waypoint : core.waypoints().all()) {
 				commands.add(new Command("waypoint.toggle." + waypoint.id(), (waypoint.visible() ? "Hide waypoint: " : "Show waypoint: ") + waypoint.name(), "World",
 						List.of("waypoint " + waypoint.name()), () -> core.waypoints().update(waypoint.withVisible(!waypoint.visible())), null));

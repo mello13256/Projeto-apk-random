@@ -22,8 +22,8 @@ public class InfoCard extends Container {
 
 	@Override
 	protected void drawBackground(Canvas canvas, UiContext ui) {
-		canvas.panel(x, y, width, height, PhantomTheme.SURFACE);
-		canvas.text(title.toUpperCase(java.util.Locale.ROOT), x + 6, y + 5, PhantomTheme.TEXT_MUTED, false);
+		canvas.panel(x, y, width, height, PhantomTheme.surface());
+		canvas.text(title.toUpperCase(java.util.Locale.ROOT), x + 6, y + 5, PhantomTheme.textMuted(), false);
 		body.draw(canvas, ui, x + 6, y + HEADER + 2, width - 12, height - HEADER - 6);
 	}
 }

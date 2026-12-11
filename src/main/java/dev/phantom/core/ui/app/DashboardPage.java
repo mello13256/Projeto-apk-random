@@ -72,33 +72,33 @@ final class DashboardPage extends Container {
 			case MULTIPLAYER -> "Multiplayer · " + ctx.worldId();
 		};
 		c.textScaled("PHANTOM", x, y, 1.5f, ui.accent());
-		c.text(c.ellipsize(where, w / 2), x, y + 18, PhantomTheme.TEXT, false);
+		c.text(c.ellipsize(where, w / 2), x, y + 18, PhantomTheme.text(), false);
 		String detail = ctx.inWorld() ? ctx.dimension() + (ctx.gameMode().isEmpty() ? "" : " · " + ctx.gameMode()) : "";
-		c.text(c.ellipsize("Profile: " + core.profiles().active() + (detail.isEmpty() ? "" : "  ·  " + detail), w / 2 + 40), x, y + 29, PhantomTheme.TEXT_MUTED, false);
+		c.text(c.ellipsize("Profile: " + core.profiles().active() + (detail.isEmpty() ? "" : "  ·  " + detail), w / 2 + 40), x, y + 29, PhantomTheme.textMuted(), false);
 	}
 
 	private void drawPerformance(Canvas c, dev.phantom.core.ui.kit.UiContext ui, int x, int y, int w, int h) {
 		GameSnapshot g = core.hud().game();
-		c.textScaled(Integer.toString(g.fps), x, y, 2f, PhantomTheme.TEXT);
-		c.text("FPS", x + (int) (c.textWidth(Integer.toString(g.fps)) * 2f) + 4, y + 7, PhantomTheme.TEXT_MUTED, false);
-		c.text(String.format(java.util.Locale.ROOT, "%.1f ms / frame", g.frameMillis), x, y + 20, PhantomTheme.TEXT_MUTED, false);
+		c.textScaled(Integer.toString(g.fps), x, y, 2f, PhantomTheme.text());
+		c.text("FPS", x + (int) (c.textWidth(Integer.toString(g.fps)) * 2f) + 4, y + 7, PhantomTheme.textMuted(), false);
+		c.text(String.format(java.util.Locale.ROOT, "%.1f ms / frame", g.frameMillis), x, y + 20, PhantomTheme.textMuted(), false);
 		long used = g.memoryUsedBytes() >> 20;
 		long max = Math.max(1, g.memoryMaxBytes() >> 20);
 		int barY = y + 32;
 
 		if (barY + 14 <= y + h + 6) {
-			c.text("Memory " + used + " / " + max + " MB", x, barY, PhantomTheme.TEXT_MUTED, false);
+			c.text("Memory " + used + " / " + max + " MB", x, barY, PhantomTheme.textMuted(), false);
 			c.panel(x, barY + 10, w, 3, 0xFF2A2F45);
 			float ratio = Math.min(1f, used / (float) max);
-			c.panel(x, barY + 10, Math.max(2, Math.round(w * ratio)), 3, ratio > 0.85f ? PhantomTheme.WARNING : PhantomTheme.SUCCESS);
+			c.panel(x, barY + 10, Math.max(2, Math.round(w * ratio)), 3, ratio > 0.85f ? PhantomTheme.warning() : PhantomTheme.success());
 		}
 	}
 
 	private void drawModules(Canvas c, dev.phantom.core.ui.kit.UiContext ui, int x, int y, int w, int h) {
 		long enabled = core.modules().modules().stream().filter(Module::isEnabled).count();
 		int total = core.modules().modules().size();
-		c.textScaled(Long.toString(enabled), x, y, 2f, PhantomTheme.TEXT);
-		c.text("/ " + total + " enabled", x + (int) (c.textWidth(Long.toString(enabled)) * 2f) + 4, y + 7, PhantomTheme.TEXT_MUTED, false);
+		c.textScaled(Long.toString(enabled), x, y, 2f, PhantomTheme.text());
+		c.text("/ " + total + " enabled", x + (int) (c.textWidth(Long.toString(enabled)) * 2f) + 4, y + 7, PhantomTheme.textMuted(), false);
 		int ly = y + 20;
 
 		for (String id : state.favourites()) {
@@ -109,21 +109,21 @@ final class DashboardPage extends Container {
 			Module m = core.modules().find(id).orElse(null);
 
 			if (m != null) {
-				c.text((m.isEnabled() ? "● " : "○ ") + c.ellipsize(m.descriptor().displayName(), w - 10), x, ly, m.isEnabled() ? ui.accent() : PhantomTheme.TEXT_MUTED, false);
+				c.text((m.isEnabled() ? "● " : "○ ") + c.ellipsize(m.descriptor().displayName(), w - 10), x, ly, m.isEnabled() ? ui.accent() : PhantomTheme.textMuted(), false);
 				ly += c.lineHeight() + 1;
 			}
 		}
 
 		if (state.favourites().isEmpty()) {
-			c.text(c.ellipsize("Star modules to pin them here.", w), x, ly, PhantomTheme.TEXT_MUTED, false);
+			c.text(c.ellipsize("Star modules to pin them here.", w), x, ly, PhantomTheme.textMuted(), false);
 		}
 	}
 
 	private void drawAuthorization(Canvas c, dev.phantom.core.ui.kit.UiContext ui, int x, int y, int w, int h) {
 		CapabilityGrant grant = core.permissions().currentGrant();
 		boolean none = grant.capabilities().isEmpty();
-		c.text(none ? "No authorization" : "Authorized by " + grant.sourceId(), x, y, none ? PhantomTheme.TEXT_MUTED : PhantomTheme.SUCCESS, false);
-		c.text(grant.capabilities().size() + " capability(ies) granted", x, y + 11, PhantomTheme.TEXT_MUTED, false);
+		c.text(none ? "No authorization" : "Authorized by " + grant.sourceId(), x, y, none ? PhantomTheme.textMuted() : PhantomTheme.success(), false);
+		c.text(grant.capabilities().size() + " capability(ies) granted", x, y + 11, PhantomTheme.textMuted(), false);
 		int ly = y + 24;
 
 		for (String cap : grant.capabilities().stream().sorted().toList()) {
@@ -131,12 +131,12 @@ final class DashboardPage extends Container {
 				break;
 			}
 
-			c.text(c.ellipsize(cap, w), x, ly, PhantomTheme.TEXT, false);
+			c.text(c.ellipsize(cap, w), x, ly, PhantomTheme.text(), false);
 			ly += c.lineHeight() + 1;
 		}
 
 		if (none) {
-			c.text(c.ellipsize("Advantage tools stay locked.", w), x, ly, PhantomTheme.TEXT_MUTED, false);
+			c.text(c.ellipsize("Advantage tools stay locked.", w), x, ly, PhantomTheme.textMuted(), false);
 		}
 	}
 
@@ -144,7 +144,7 @@ final class DashboardPage extends Container {
 		List<Notification> recent = core.notifications().recent();
 
 		if (recent.isEmpty()) {
-			c.text("Nothing new.", x, y, PhantomTheme.TEXT_MUTED, false);
+			c.text("Nothing new.", x, y, PhantomTheme.textMuted(), false);
 			return;
 		}
 
@@ -156,23 +156,23 @@ final class DashboardPage extends Container {
 			}
 
 			int color = switch (n.level()) {
-				case SUCCESS -> PhantomTheme.SUCCESS;
-				case WARNING, ERROR -> PhantomTheme.WARNING;
-				default -> PhantomTheme.SECONDARY;
+				case SUCCESS -> PhantomTheme.success();
+				case WARNING, ERROR -> PhantomTheme.warning();
+				default -> PhantomTheme.info();
 			};
 			c.fill(x, ly + 2, x + 3, ly + 5, color);
-			c.text(c.ellipsize(n.title() + ": " + n.message(), w - 8), x + 7, ly, PhantomTheme.TEXT, false);
+			c.text(c.ellipsize(n.title() + ": " + n.message(), w - 8), x + 7, ly, PhantomTheme.text(), false);
 			ly += c.lineHeight() + 2;
 		}
 	}
 
 	private void drawCompatibility(Canvas c, dev.phantom.core.ui.kit.UiContext ui, int x, int y, int w, int h) {
 		CompatibilityManager compat = core.compatibility();
-		c.text("Minecraft " + compat.minecraftVersion() + " · " + compat.mods().size() + " mods loaded", x, y, PhantomTheme.TEXT_MUTED, false);
+		c.text("Minecraft " + compat.minecraftVersion() + " · " + compat.mods().size() + " mods loaded", x, y, PhantomTheme.textMuted(), false);
 		int ly = y + 12;
 
 		if (compat.findings().isEmpty()) {
-			c.text("No known conflicts.", x, ly, PhantomTheme.SUCCESS, false);
+			c.text("No known conflicts.", x, ly, PhantomTheme.success(), false);
 			return;
 		}
 
@@ -181,7 +181,7 @@ final class DashboardPage extends Container {
 				break;
 			}
 
-			int color = f.severity() == CompatibilityManager.Severity.WARNING ? PhantomTheme.WARNING : PhantomTheme.SECONDARY;
+			int color = f.severity() == CompatibilityManager.Severity.WARNING ? PhantomTheme.warning() : PhantomTheme.info();
 			c.text(c.ellipsize(f.subject(), w), x, ly, color, false);
 			ly += c.lineHeight() + 1;
 		}

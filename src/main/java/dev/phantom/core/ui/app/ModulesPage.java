@@ -153,9 +153,9 @@ final class ModulesPage extends Container {
 				canvas.fill(px, py, dx, py + ph, 0x66090A10);
 				canvas.panel(x, y, width, height, 0xFF151827);
 				canvas.fill(x, y, x + 1, y + height, ui.accent());
-				canvas.text(canvas.ellipsize(module.descriptor().displayName(), width - 30), x + 8, y + 7, PhantomTheme.TEXT, false);
+				canvas.text(canvas.ellipsize(module.descriptor().displayName(), width - 30), x + 8, y + 7, PhantomTheme.text(), false);
 				String perm = core.modules().permissionState(module).name().replace('_', ' ');
-				canvas.text(module.descriptor().category().displayName() + "  ·  " + perm, x + 8, y + 19, PhantomTheme.TEXT_MUTED, false);
+				canvas.text(module.descriptor().category().displayName() + "  ·  " + perm, x + 8, y + 19, PhantomTheme.textMuted(), false);
 			}
 
 			@Override
@@ -181,7 +181,7 @@ final class ModulesPage extends Container {
 
 		ScrollPane list = drawer.add(new ScrollPane()).bounds(dx + 8, py + 32, dw - 14, ph - 56);
 		int rowY = 0;
-		list.place(new Label(module.descriptor().description(), PhantomTheme.TEXT_MUTED, dw - 20), 0, rowY, dw - 20, 20);
+		list.place(new Label(module.descriptor().description(), PhantomTheme.textMuted(), dw - 20), 0, rowY, dw - 20, 20);
 		rowY += 24;
 		int shown = 0;
 

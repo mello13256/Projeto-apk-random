@@ -84,7 +84,7 @@ public final class EntityObserverModule extends Module {
 
 		@Override
 		public void render(Canvas canvas, GameSnapshot game, int x, int y, int width, int height) {
-			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.SURFACE, 0.72f));
+			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.72f));
 			int lh = canvas.lineHeight() + 2;
 			int cx = x + 5;
 
@@ -93,29 +93,29 @@ public final class EntityObserverModule extends Module {
 
 				if (n > 0) {
 					String s = Integer.toString(n);
-					canvas.fill(cx, y + 6, cx + 3, y + 9, c.color());
-					canvas.text(s, cx + 5, y + 4, PhantomTheme.TEXT_MUTED, false);
+					canvas.fill(cx, y + 6, cx + 3, y + 9, PhantomTheme.categoryColor(c.name()));
+					canvas.text(s, cx + 5, y + 4, PhantomTheme.textMuted(), false);
 					cx += 10 + canvas.textWidth(s);
 				}
 			}
 
 			if (shown.isEmpty()) {
-				canvas.text("Nothing in sight", x + 5, y + 4 + lh, PhantomTheme.TEXT_MUTED, false);
+				canvas.text("Nothing in sight", x + 5, y + 4 + lh, PhantomTheme.textMuted(), false);
 				return;
 			}
 
 			for (int i = 0; i < shown.size(); i++) {
 				ObservedEntity e = shown.get(i);
 				int ty = y + 4 + (i + 1) * lh;
-				canvas.fill(x + 5, ty + 2, x + 8, ty + 5, e.category().color());
+				canvas.fill(x + 5, ty + 2, x + 8, ty + 5, PhantomTheme.categoryColor(e.category().name()));
 				String dist = String.format(Locale.ROOT, "%.0fm", e.distance());
-				canvas.text(canvas.ellipsize(e.name(), W - 70), x + 11, ty, e.lineOfSight() ? PhantomTheme.TEXT : PhantomTheme.TEXT_MUTED, false);
-				canvas.text(dist, x + W - 30 - canvas.textWidth(dist), ty, PhantomTheme.TEXT_MUTED, false);
+				canvas.text(canvas.ellipsize(e.name(), W - 70), x + 11, ty, e.lineOfSight() ? PhantomTheme.text() : PhantomTheme.textMuted(), false);
+				canvas.text(dist, x + W - 30 - canvas.textWidth(dist), ty, PhantomTheme.textMuted(), false);
 
 				if (e.maxHealth() > 0) {
 					float ratio = Math.max(0, Math.min(1, e.health() / e.maxHealth()));
 					canvas.fill(x + W - 26, ty + 3, x + W - 5, ty + 5, 0xFF2A2F45);
-					canvas.fill(x + W - 26, ty + 3, x + W - 26 + Math.round(21 * ratio), ty + 5, ratio > 0.5f ? PhantomTheme.SUCCESS : PhantomTheme.WARNING);
+					canvas.fill(x + W - 26, ty + 3, x + W - 26 + Math.round(21 * ratio), ty + 5, ratio > 0.5f ? PhantomTheme.success() : PhantomTheme.warning());
 				}
 			}
 		}

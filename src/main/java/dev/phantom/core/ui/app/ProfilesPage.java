@@ -92,7 +92,7 @@ final class ProfilesPage extends Container {
 		}
 
 		if (ruleList.isEmpty()) {
-			rules.place(new Label("No rules: the active profile only changes manually.", PhantomTheme.TEXT_MUTED, pw - half - 20), 0, 0, pw - half - 20, 20);
+			rules.place(new Label("No rules: the active profile only changes manually.", PhantomTheme.textMuted(), pw - half - 20), 0, 0, pw - half - 20, 20);
 		}
 
 		add(new Button("Use \"" + profiles.active() + "\" for this world", () -> {
@@ -113,7 +113,7 @@ final class ProfilesPage extends Container {
 
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
-			canvas.text(canvas.ellipsize(text.toUpperCase(java.util.Locale.ROOT), width), x, y + 2, PhantomTheme.TEXT_MUTED, false);
+			canvas.text(canvas.ellipsize(text.toUpperCase(java.util.Locale.ROOT), width), x, y + 2, PhantomTheme.textMuted(), false);
 		}
 	}
 
@@ -128,9 +128,9 @@ final class ProfilesPage extends Container {
 
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
-			canvas.panel(x, y, width, height, PhantomTheme.SURFACE);
+			canvas.panel(x, y, width, height, PhantomTheme.surface());
 			int textY = y + (height - canvas.lineHeight()) / 2 + 1;
-			canvas.text(canvas.ellipsize(text, width - 100), x + 5, textY, PhantomTheme.TEXT, false);
+			canvas.text(canvas.ellipsize(text, width - 100), x + 5, textY, PhantomTheme.text(), false);
 
 			if (!badge.isEmpty()) {
 				int bw = canvas.textWidth(badge) + 8;

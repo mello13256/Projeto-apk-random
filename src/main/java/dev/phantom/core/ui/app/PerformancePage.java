@@ -69,8 +69,8 @@ final class PerformancePage extends Container {
 
 		for (int i = 0; i < rows.length; i++) {
 			int ry = y + i * (c.lineHeight() + 2);
-			c.text(rows[i][0], x, ry, PhantomTheme.TEXT_MUTED, false);
-			c.text(c.ellipsize(rows[i][1], w - 80), x + 78, ry, PhantomTheme.TEXT, false);
+			c.text(rows[i][0], x, ry, PhantomTheme.textMuted(), false);
+			c.text(c.ellipsize(rows[i][1], w - 80), x + 78, ry, PhantomTheme.text(), false);
 		}
 	}
 
@@ -81,12 +81,12 @@ final class PerformancePage extends Container {
 		int base = y + h;
 		int ref = base - (int) Math.round(16.7 / ceiling * h);
 		c.fill(x, ref, x + w, ref + 1, 0x30FFFFFF);
-		c.text("16.7ms", x + w - c.textWidth("16.7ms"), ref - c.lineHeight(), PhantomTheme.TEXT_MUTED, false);
+		c.text("16.7ms", x + w - c.textWidth("16.7ms"), ref - c.lineHeight(), PhantomTheme.textMuted(), false);
 
 		for (int i = 0; i < n; i++) {
 			float ms = rec.sample(i);
 			int bh = Math.max(1, (int) Math.round(Math.min(1, ms / ceiling) * h));
-			c.fill(x + w - 1 - i, base - bh, x + w - i, base, ms > 33 ? PhantomTheme.WARNING : ui.accent());
+			c.fill(x + w - 1 - i, base - bh, x + w - i, base, ms > 33 ? PhantomTheme.warning() : ui.accent());
 		}
 	}
 
@@ -95,14 +95,14 @@ final class PerformancePage extends Container {
 		double window = Math.max(0.001, core.profiler().windowSeconds());
 
 		if (entries.isEmpty()) {
-			c.text("No PHANTOM code has been measured yet (enable modules and play for a moment).", x, y, PhantomTheme.TEXT_MUTED, false);
+			c.text("No PHANTOM code has been measured yet (enable modules and play for a moment).", x, y, PhantomTheme.textMuted(), false);
 			return;
 		}
 
-		c.text("Owner", x, y, PhantomTheme.TEXT_MUTED, false);
-		c.text("ms/s", x + w - 150, y, PhantomTheme.TEXT_MUTED, false);
-		c.text("avg us", x + w - 100, y, PhantomTheme.TEXT_MUTED, false);
-		c.text("calls", x + w - 45, y, PhantomTheme.TEXT_MUTED, false);
+		c.text("Owner", x, y, PhantomTheme.textMuted(), false);
+		c.text("ms/s", x + w - 150, y, PhantomTheme.textMuted(), false);
+		c.text("avg us", x + w - 100, y, PhantomTheme.textMuted(), false);
+		c.text("calls", x + w - 45, y, PhantomTheme.textMuted(), false);
 		int ry = y + c.lineHeight() + 3;
 
 		for (Profiler.Entry e : entries) {
@@ -110,10 +110,10 @@ final class PerformancePage extends Container {
 				break;
 			}
 
-			c.text(c.ellipsize(e.owner(), w - 160), x, ry, PhantomTheme.TEXT, false);
-			c.text(String.format(Locale.ROOT, "%.3f", e.totalNanos() / 1e6 / window), x + w - 150, ry, PhantomTheme.TEXT, false);
-			c.text(String.format(Locale.ROOT, "%.1f", e.averageMicros()), x + w - 100, ry, PhantomTheme.TEXT, false);
-			c.text(Long.toString(e.calls()), x + w - 45, ry, PhantomTheme.TEXT_MUTED, false);
+			c.text(c.ellipsize(e.owner(), w - 160), x, ry, PhantomTheme.text(), false);
+			c.text(String.format(Locale.ROOT, "%.3f", e.totalNanos() / 1e6 / window), x + w - 150, ry, PhantomTheme.text(), false);
+			c.text(String.format(Locale.ROOT, "%.1f", e.averageMicros()), x + w - 100, ry, PhantomTheme.text(), false);
+			c.text(Long.toString(e.calls()), x + w - 45, ry, PhantomTheme.textMuted(), false);
 			ry += c.lineHeight() + 1;
 		}
 	}

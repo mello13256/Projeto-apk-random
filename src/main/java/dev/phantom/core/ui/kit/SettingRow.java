@@ -52,7 +52,7 @@ public final class SettingRow extends Container {
 			canvas.panel(x - 3, y, width + 6, height, 0x22FFFFFF);
 		}
 
-		canvas.text(canvas.ellipsize(setting.name(), width - control.width() - 8), x, y + (height - canvas.lineHeight()) / 2 + 1, PhantomTheme.TEXT, false);
+		canvas.text(canvas.ellipsize(setting.name(), width - control.width() - 8), x, y + (height - canvas.lineHeight()) / 2 + 1, PhantomTheme.text(), false);
 	}
 
 	@Override

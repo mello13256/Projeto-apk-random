@@ -28,6 +28,7 @@ public final class PhantomApp extends UiRoot {
 	private final SettingsPage settings;
 	private final PerformancePage performance;
 	private final WorldPage world;
+	private final WorkflowsPage workflows;
 	private Canvas measure;
 	private int panelX;
 	private int panelY;
@@ -47,6 +48,7 @@ public final class PhantomApp extends UiRoot {
 		this.settings = new SettingsPage(core);
 		this.performance = new PerformancePage(core);
 		this.world = new WorldPage(core, this);
+		this.workflows = new WorkflowsPage(core, this);
 	}
 
 	public AppState state() {
@@ -65,6 +67,7 @@ public final class PhantomApp extends UiRoot {
 		}
 
 		measure = canvas;
+		core.global().refreshTheme();
 		super.frame(canvas, mouseX, mouseY, nowNanos);
 	}
 
@@ -100,6 +103,7 @@ public final class PhantomApp extends UiRoot {
 			case MODULES -> add(modules).build(cx, cy, cw, ch);
 			case PERFORMANCE -> add(performance).build(cx, cy, cw, ch);
 			case WORLD -> add(world).build(cx, cy, cw, ch);
+			case AUTOMATION -> add(workflows).build(cx, cy, cw, ch);
 			case PROFILES -> add(profiles).build(cx, cy, cw, ch);
 			case EXTENSIONS -> add(extensions).build(cx, cy, cw, ch);
 			case SETTINGS -> add(settings).build(cx, cy, cw, ch);
@@ -116,15 +120,15 @@ public final class PhantomApp extends UiRoot {
 	@Override
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		int accent = ui.accent();
-		canvas.panel(panelX, panelY, panelW, panelH, Colors.withAlpha(PhantomTheme.BACKGROUND, 0.96f));
-		canvas.panel(panelX, panelY, SIDEBAR, panelH, PhantomTheme.SURFACE);
+		canvas.panel(panelX, panelY, panelW, panelH, Colors.withAlpha(PhantomTheme.background(), 0.96f));
+		canvas.panel(panelX, panelY, SIDEBAR, panelH, PhantomTheme.surface());
 		canvas.gradient(panelX + SIDEBAR, panelY, panelX + panelW - 1, panelY + HEADER, Colors.withAlpha(accent, 0.10f), 0x00000000);
 		canvas.textScaled("PHANTOM", panelX + 8, panelY + 9, 1.25f, accent);
-		canvas.text(state.page.title(), panelX + SIDEBAR + 8, panelY + 8, PhantomTheme.TEXT, false);
+		canvas.text(state.page.title(), panelX + SIDEBAR + 8, panelY + 8, PhantomTheme.text(), false);
 		String right = "Profile: " + core.profiles().active();
-		canvas.text(right, panelX + panelW - canvas.textWidth(right) - 8, panelY + 8, PhantomTheme.TEXT_MUTED, false);
-		canvas.fill(panelX + SIDEBAR, panelY + HEADER, panelX + panelW, panelY + HEADER + 1, PhantomTheme.DIVIDER);
-		canvas.text("v" + versionLabel(), panelX + 8, panelY + panelH - 12, PhantomTheme.TEXT_MUTED, false);
+		canvas.text(right, panelX + panelW - canvas.textWidth(right) - 8, panelY + 8, PhantomTheme.textMuted(), false);
+		canvas.fill(panelX + SIDEBAR, panelY + HEADER, panelX + panelW, panelY + HEADER + 1, PhantomTheme.divider());
+		canvas.text("v" + versionLabel(), panelX + 8, panelY + panelH - 12, PhantomTheme.textMuted(), false);
 	}
 
 	private static String versionLabel() {
