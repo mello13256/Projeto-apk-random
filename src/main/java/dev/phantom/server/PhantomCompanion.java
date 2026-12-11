@@ -75,7 +75,8 @@ public final class PhantomCompanion implements ModInitializer {
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> dispatcher.register(
 				Commands.literal("phantom")
-						.requires(source -> source.getPlayer() == null || source.getServer().getPlayerList().isOp(source.getPlayer().nameAndId()))
+						// 26.4 only accepts permission predicates it can inspect: plain lambdas throw when the command tree is built.
+						.requires(net.fabricmc.fabric.api.permission.v1.PermissionPredicates.require(net.minecraft.resources.Identifier.fromNamespaceAndPath("phantom", "command/admin"), net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS))
 						.then(Commands.literal("reload").executes(ctx -> {
 							List<String> problems = loadPolicy();
 							MinecraftServer server = ctx.getSource().getServer();
