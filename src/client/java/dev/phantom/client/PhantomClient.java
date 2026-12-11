@@ -87,8 +87,8 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(autoFish);
 		var pathModule = new dev.phantom.modules.replay.PathRecorderModule(core.pathRecorder());
 		core.registerModule(pathModule);
-		var graphics = new dev.phantom.client.graphics.VanillaGraphicsBackend();
-		core.services().register(dev.phantom.core.graphics.GraphicsBackend.class, graphics);
+		var graphicsBackend = new dev.phantom.client.graphics.VanillaGraphicsBackend();
+		core.services().register(dev.phantom.core.graphics.GraphicsBackend.class, graphicsBackend);
 		var inventorySearch = new dev.phantom.modules.inventory.InventorySearchModule();
 		core.registerModule(inventorySearch);
 		var inventorySort = new dev.phantom.modules.inventory.InventorySortModule();
