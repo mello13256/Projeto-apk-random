@@ -91,6 +91,23 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 			context.waitTicks(25);
 			context.takeScreenshot(String.format("phantom-%02d-workflow-editor", shot++));
 
+			// Graphics backend option: reads and writes the game's own setting (restored afterwards).
+			context.runOnClient(mc -> {
+				var gfx = PhantomClient.core().services().require(dev.phantom.core.graphics.GraphicsBackend.class);
+				org.slf4j.LoggerFactory.getLogger("PHANTOM-TEST").info("graphics backend: active={}, preferred={}", gfx.active(), gfx.preferred());
+				gfx.setPreferred(dev.phantom.core.graphics.GraphicsBackend.Choice.OPENGL);
+
+				if (!gfx.restartNeeded()) {
+					throw new AssertionError("restart should be needed after changing the backend");
+				}
+
+				PhantomClient.host().openPage(AppState.Page.SETTINGS);
+			});
+			context.waitTicks(10);
+			context.takeScreenshot(String.format("phantom-%02d-settings-graphics", shot++));
+			context.runOnClient(mc -> PhantomClient.core().services().require(dev.phantom.core.graphics.GraphicsBackend.class)
+					.setPreferred(dev.phantom.core.graphics.GraphicsBackend.Choice.DEFAULT));
+
 			context.runOnClient(mc -> PhantomClient.host().openPalette());
 			context.waitTicks(10);
 			context.takeScreenshot(String.format("phantom-%02d-palette", shot++));
