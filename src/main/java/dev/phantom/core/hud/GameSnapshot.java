@@ -21,6 +21,8 @@ public final class GameSnapshot {
 	public int pingMillis = -1;
 	public int entityCount;
 	public String gameMode = "";
+	/** True while the HUD editor is open, so empty widgets can show a placeholder to position. */
+	public boolean editingHud;
 
 	public long memoryUsedBytes() {
 		Runtime runtime = Runtime.getRuntime();

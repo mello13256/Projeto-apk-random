@@ -18,6 +18,7 @@ import dev.phantom.core.hud.HudManager;
 import dev.phantom.core.module.Module;
 import dev.phantom.core.module.ModuleManager;
 import dev.phantom.core.notify.NotificationCenter;
+import dev.phantom.core.permission.AuthorizationPolicy;
 import dev.phantom.core.permission.PermissionManager;
 import dev.phantom.core.profile.ProfileManager;
 import dev.phantom.core.service.ServiceRegistry;
@@ -47,6 +48,7 @@ public final class PhantomCore {
 	private final ProfileManager profiles;
 	private final ExtensionManager extensions;
 	private final HudManager hud;
+	private final AuthorizationPolicy authorization;
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
 	private boolean started;
 
@@ -63,6 +65,7 @@ public final class PhantomCore {
 		this.commands = new CommandRegistry(new JsonStore(configDir.resolve("palette.json"), logger), logger);
 		this.profiles = new ProfileManager(configDir.resolve("profiles"), config, events, notifications, logger);
 		this.hud = new HudManager(logger);
+		this.authorization = new AuthorizationPolicy(events, permissions, modules, global.singleplayerAuthorization::get);
 		this.extensions = new ExtensionManager(new JsonStore(configDir.resolve("extensions.json"), logger), modules, events, notifications, commands, logger);
 
 		services.register(EventBus.class, events);
@@ -76,6 +79,7 @@ public final class PhantomCore {
 		services.register(ProfileManager.class, profiles);
 		services.register(ExtensionManager.class, extensions);
 		services.register(HudManager.class, hud);
+		services.register(AuthorizationPolicy.class, authorization);
 		PhantomTheme.bindAccent(global.accentColor::get);
 	}
 
@@ -177,6 +181,10 @@ public final class PhantomCore {
 
 	public ExtensionManager extensions() {
 		return extensions;
+	}
+
+	public AuthorizationPolicy authorization() {
+		return authorization;
 	}
 
 	public HudManager hud() {

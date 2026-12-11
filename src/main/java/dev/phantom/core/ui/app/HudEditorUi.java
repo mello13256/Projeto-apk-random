@@ -49,6 +49,7 @@ public final class HudEditorUi extends UiRoot {
 	@Override
 	public void frame(Canvas canvas, double mouseX, double mouseY, long nowNanos) {
 		lastCanvas = canvas;
+		core.hud().game().editingHud = true;
 		super.frame(canvas, mouseX, mouseY, nowNanos);
 	}
 
@@ -198,6 +199,7 @@ public final class HudEditorUi extends UiRoot {
 	}
 
 	public void onClose() {
+		core.hud().game().editingHud = false;
 		core.save();
 	}
 }

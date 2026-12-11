@@ -1,4 +1,6 @@
 {
   "key.category.phantom.main": "PHANTOM",
-  "key.phantom.open_gui": "Abrir PHANTOM"
+  "key.phantom.open_gui": "Abrir PHANTOM",
+  "key.phantom.palette": "Paleta de comandos",
+  "key.phantom.hud_editor": "Editor de HUD"
 }

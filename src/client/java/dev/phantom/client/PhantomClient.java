@@ -1,7 +1,8 @@
 package dev.phantom.client;
 
-import java.nio.file.Path;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,56 +18,104 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 
-import dev.phantom.client.hud.HudEssentialsRenderer;
-import dev.phantom.client.ui.clickgui.PhantomScreen;
+import dev.phantom.client.ext.ExtensionDiscovery;
+import dev.phantom.client.game.BuiltinCommands;
+import dev.phantom.client.game.GameTracker;
+import dev.phantom.client.ui.ClientHost;
+import dev.phantom.client.ui.GuiCanvas;
 import dev.phantom.core.PhantomCore;
+import dev.phantom.core.compat.CompatibilityManager;
+import dev.phantom.core.compat.ModInfo;
 import dev.phantom.modules.hud.HudEssentialsModule;
+import dev.phantom.modules.hud.NotificationsModule;
 
-/**
- * Fabric entrypoint. Adapts game hooks onto {@link PhantomCore}; contains no feature logic.
- */
+/** Fabric entrypoint. Adapts game hooks onto {@link PhantomCore}; contains no feature logic. */
 public final class PhantomClient implements ClientModInitializer {
 	public static final String MOD_ID = "phantom";
 	private static final Logger LOGGER = LoggerFactory.getLogger("PHANTOM");
 
 	private static PhantomCore core;
-	private static KeyMapping openGuiKey;
+	private static ClientHost host;
+	private static GameTracker tracker;
+	private static KeyMapping openKey;
+	private static KeyMapping paletteKey;
+	private static KeyMapping hudEditorKey;
 
 	@Override
 	public void onInitializeClient() {
-		Path configFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("phantom.json");
-		core = new PhantomCore(configFile, new Slf4jPhantomLogger(LOGGER), Clock.systemUTC());
+		Slf4jPhantomLogger logger = new Slf4jPhantomLogger(LOGGER);
+		core = new PhantomCore(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), logger, Clock.systemUTC());
+		core.setCompatibility(new CompatibilityManager(minecraftVersion(), loadedMods()));
 
-		HudEssentialsModule hudEssentials = new HudEssentialsModule();
-		core.registerModule(hudEssentials);
-		core.start();
+		core.registerModule(new HudEssentialsModule());
+		core.registerModule(new NotificationsModule());
 
+		core.start(ExtensionDiscovery.discover(logger));
+
+		host = new ClientHost(core, () -> paletteKey);
+		tracker = new GameTracker(core);
+		BuiltinCommands.register(core, host);
 		registerKeyMappings();
-		HudElementRegistry.addLast(id("hud_essentials"), new HudEssentialsRenderer(hudEssentials, core.global()));
+
+		GuiCanvas hudCanvas = new GuiCanvas(Minecraft.getInstance().font);
+		HudElementRegistry.addLast(id("hud"), graphics -> {
+			tracker.onFrame(Minecraft.getInstance());
+			core.hud().render(hudCanvas.bind(graphics));
+		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(PhantomClient::onEndTick);
-		// Capability grants never outlive the connection that produced them.
-		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> core.permissions().revokeAll());
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> core.shutdown());
 	}
 
 	private static void registerKeyMappings() {
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
-		openGuiKey = KeyMappingHelper.registerKeyMapping(
-				new KeyMapping("key.phantom.open_gui", InputConstants.KEY_RSHIFT, category),
-				KeyMappingContext.IN_GAME);
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.open_gui", InputConstants.KEY_RSHIFT, category), KeyMappingContext.IN_GAME);
+		paletteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.palette", InputConstants.KEY_GRAVE, category), KeyMappingContext.IN_GAME);
+		hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.phantom.hud_editor", InputConstants.KEY_H, category), KeyMappingContext.IN_GAME);
 	}
 
 	private static void onEndTick(Minecraft client) {
-		while (openGuiKey.consumeClick()) {
-			if (client.gui.screen() == null) {
-				client.gui.setScreen(new PhantomScreen(core));
+		tracker.onClientTick(client);
+		boolean free = client.gui.screen() == null;
+
+		while (openKey.consumeClick()) {
+			if (free) {
+				host.openMainApp();
 			}
 		}
+
+		while (paletteKey.consumeClick()) {
+			if (free) {
+				host.openPalette();
+			}
+		}
+
+		while (hudEditorKey.consumeClick()) {
+			if (free) {
+				host.openHudEditor();
+			}
+		}
+	}
+
+	private static String minecraftVersion() {
+		return FabricLoader.getInstance().getModContainer("minecraft")
+				.map(container -> container.getMetadata().getVersion().getFriendlyString())
+				.orElse(CompatibilityManager.SUPPORTED_MINECRAFT);
+	}
+
+	private static List<ModInfo> loadedMods() {
+		List<ModInfo> mods = new ArrayList<>();
+
+		for (ModContainer container : FabricLoader.getInstance().getAllMods()) {
+			var meta = container.getMetadata();
+			mods.add(new ModInfo(meta.getId(), meta.getName(), meta.getVersion().getFriendlyString()));
+		}
+
+		return mods;
 	}
 
 	public static Identifier id(String path) {
