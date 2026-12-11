@@ -83,11 +83,13 @@ final class PerformancePage extends Container {
 		c.fill(x, ref, x + w, ref + 1, 0x30FFFFFF);
 		c.text("16.7ms", x + w - c.textWidth("16.7ms"), ref - c.lineHeight(), PhantomTheme.textMuted(), false);
 
+		float[] values = new float[n];
+
 		for (int i = 0; i < n; i++) {
-			float ms = rec.sample(i);
-			int bh = Math.max(1, (int) Math.round(Math.min(1, ms / ceiling) * h));
-			c.fill(x + w - 1 - i, base - bh, x + w - i, base, ms > 33 ? PhantomTheme.warning() : ui.accent());
+			values[i] = (float) Math.min(1, rec.sample(n - 1 - i) / ceiling);
 		}
+
+		dev.phantom.core.ui.kit.Shapes.areaChart(c, x, y, w, h, values, n, ui.accent(), false);
 	}
 
 	private void drawProfiler(Canvas c, UiContext ui, int x, int y, int w, int h) {

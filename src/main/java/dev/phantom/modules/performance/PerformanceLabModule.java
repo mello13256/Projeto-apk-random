@@ -72,7 +72,7 @@ public final class PerformanceLabModule extends Module {
 				lastStats = now;
 			}
 
-			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.75f));
+			canvas.roundPanel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.75f));
 			int gy = y + 3;
 
 			if (m.showStats.get()) {

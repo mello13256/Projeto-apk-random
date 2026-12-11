@@ -43,7 +43,7 @@ final class ModulesPage extends Container {
 			String label = switch (filter) {
 				case AppState.FILTER_ALL -> "All";
 				case AppState.FILTER_FAVOURITES -> "★ Favourites";
-				default -> ModuleCategory.valueOf(filter).displayName();
+				default -> ModuleCategory.valueOf(filter).shortName();
 			};
 			Canvas measure = app.measureCanvas();
 			int w = (measure == null ? label.length() * 6 : measure.textWidth(label)) + 10;
@@ -63,7 +63,7 @@ final class ModulesPage extends Container {
 
 		ScrollPane grid = add(new ScrollPane()).bounds(px, py + 20, pw, ph - 20);
 		List<Module> shown = visibleModules();
-		int cols = pw >= 420 ? 4 : pw >= 300 ? 3 : 2;
+		int cols = pw >= 520 ? 4 : pw >= 300 ? 3 : 2;
 		int gap = 5;
 		int cardW = (pw - 4 - gap * (cols - 1)) / cols;
 
@@ -151,7 +151,7 @@ final class ModulesPage extends Container {
 			@Override
 			protected void drawBackground(Canvas canvas, UiContext ui) {
 				canvas.fill(px, py, dx, py + ph, 0x66090A10);
-				canvas.panel(x, y, width, height, 0xFF151827);
+				canvas.roundPanel(x, y, width, height, 0xFF151827);
 				canvas.fill(x, y, x + 1, y + height, ui.accent());
 				canvas.text(canvas.ellipsize(module.descriptor().displayName(), width - 30), x + 8, y + 7, PhantomTheme.text(), false);
 				String perm = core.modules().permissionState(module).name().replace('_', ' ');

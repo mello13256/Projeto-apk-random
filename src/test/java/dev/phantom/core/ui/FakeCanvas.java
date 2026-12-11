@@ -62,6 +62,18 @@ public final class FakeCanvas implements Canvas {
 		return 9;
 	}
 
+	public int scaleDepth;
+
+	@Override
+	public void pushScale(float scale) {
+		scaleDepth++;
+	}
+
+	@Override
+	public void popScale() {
+		scaleDepth--;
+	}
+
 	@Override
 	public void pushClip(int x1, int y1, int x2, int y2) {
 		clipDepth++;

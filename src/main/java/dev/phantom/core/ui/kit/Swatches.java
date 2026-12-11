@@ -28,10 +28,10 @@ public class Swatches extends Widget {
 			int color = setting.presets().get(i);
 
 			if (color == setting.get()) {
-				canvas.outline(sx - 2, sy - 2, SIZE + 4, SIZE + 4, PhantomTheme.text());
+				Shapes.ring(canvas, sx + SIZE / 2.0, sy + SIZE / 2.0, SIZE / 2.0 + 2, 0.8, PhantomTheme.text());
 			}
 
-			canvas.panel(sx, sy, SIZE, SIZE, color);
+			Shapes.circle(canvas, sx + SIZE / 2.0, sy + SIZE / 2.0, SIZE / 2.0, color);
 		}
 	}
 

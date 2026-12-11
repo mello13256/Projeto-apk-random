@@ -118,7 +118,7 @@ public final class HudEssentialsModule extends Module {
 			float opacity = (float) (m.backgroundOpacity.get() / 100.0);
 
 			if (opacity > 0) {
-				canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), opacity));
+				canvas.roundPanel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), opacity));
 			}
 
 			canvas.fill(x, y + 1, x + 2, y + height - 1, PhantomTheme.accent());

@@ -49,7 +49,7 @@ public final class SettingRow extends Container {
 	@Override
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		if (ui.hovered(this)) {
-			canvas.panel(x - 3, y, width + 6, height, 0x22FFFFFF);
+			Shapes.roundRect(canvas, x - 3, y, width + 6, height, 3, 0x12FFFFFF);
 		}
 
 		canvas.text(canvas.ellipsize(setting.name(), width - control.width() - 8), x, y + (height - canvas.lineHeight()) / 2 + 1, PhantomTheme.text(), false);

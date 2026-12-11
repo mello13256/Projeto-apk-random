@@ -70,7 +70,7 @@ final class ExtensionsPage extends Container {
 
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
-			canvas.panel(x, y, width, height, PhantomTheme.surface());
+			canvas.roundPanel(x, y, width, height, PhantomTheme.surface());
 			int color = switch (entry.status()) {
 				case LOADED -> PhantomTheme.success();
 				case PENDING_APPROVAL -> PhantomTheme.info();

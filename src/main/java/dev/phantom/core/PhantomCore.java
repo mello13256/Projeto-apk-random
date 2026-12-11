@@ -53,6 +53,7 @@ public final class PhantomCore {
 	private final dev.phantom.core.automation.AutomationEngine automation;
 	private final dev.phantom.core.perf.Profiler profiler = new dev.phantom.core.perf.Profiler();
 	private final dev.phantom.core.perf.FrameTimeRecorder frameTimes = new dev.phantom.core.perf.FrameTimeRecorder(600);
+	private final dev.phantom.core.perf.MetricsHistory metrics = new dev.phantom.core.perf.MetricsHistory();
 	private CompatibilityManager compatibility = new CompatibilityManager(CompatibilityManager.SUPPORTED_MINECRAFT, List.of());
 	private boolean started;
 
@@ -200,6 +201,10 @@ public final class PhantomCore {
 
 	public dev.phantom.core.perf.Profiler profiler() {
 		return profiler;
+	}
+
+	public dev.phantom.core.perf.MetricsHistory metrics() {
+		return metrics;
 	}
 
 	public dev.phantom.core.perf.FrameTimeRecorder frameTimes() {

@@ -62,7 +62,7 @@ public final class NotificationsModule extends Module {
 		@Override
 		public void render(Canvas canvas, GameSnapshot game, int x, int y, int width, int height) {
 			if (shown.isEmpty()) {
-				canvas.panel(x, y, W, H, Colors.withAlpha(PhantomTheme.surface(), 0.6f));
+				canvas.roundPanel(x, y, W, H, Colors.withAlpha(PhantomTheme.surface(), 0.6f));
 				canvas.text("Notifications appear here", x + 6, y + 7, PhantomTheme.textMuted(), false);
 				return;
 			}
@@ -80,7 +80,7 @@ public final class NotificationsModule extends Module {
 					case WARNING, ERROR -> PhantomTheme.warning();
 					default -> PhantomTheme.accent();
 				};
-				canvas.panel(x, ty, W, H, Colors.fade(Colors.withAlpha(PhantomTheme.surface(), 0.92f), alpha));
+				canvas.roundPanel(x, ty, W, H, Colors.fade(Colors.withAlpha(PhantomTheme.surface(), 0.92f), alpha));
 				canvas.fill(x, ty + 2, x + 2, ty + H - 2, Colors.fade(color, alpha));
 				canvas.text(canvas.ellipsize(n.title(), W - 10), x + 6, ty + 3, Colors.fade(PhantomTheme.text(), alpha), false);
 				canvas.text(canvas.ellipsize(n.message(), W - 10), x + 6, ty + 12, Colors.fade(PhantomTheme.textMuted(), alpha), false);

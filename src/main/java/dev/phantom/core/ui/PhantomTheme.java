@@ -15,6 +15,16 @@ public final class PhantomTheme {
 	public static final int TEXT_MUTED = 0xFF8A90A6;
 	public static final int DIVIDER = 0xFF262B3D;
 
+	/** Second gradient stop for accent visuals (gauges, charts). */
+	public static final int PINK = 0xFFE879F9;
+	/** Card surfaces: vertical gradient plus a faint border, as in the reference design. */
+	public static final int CARD_TOP = 0xF0141831;
+	public static final int CARD_BOTTOM = 0xF00D1023;
+	public static final int CARD_BORDER = 0x1AFFFFFF;
+	public static final int WINDOW_TOP = 0xF70B0D1F;
+	public static final int WINDOW_BOTTOM = 0xF7080913;
+	public static final double RADIUS = 4;
+
 	/** Overlay drawn behind PHANTOM screens. */
 	public static final int SCRIM = 0xB0090A10;
 
@@ -134,6 +144,25 @@ public final class PhantomTheme {
 			case "WATER" -> 0xFF0072B2;
 			default -> 0xFF8A90A6;
 		};
+	}
+
+	/** Card colours, respecting high contrast. */
+	public static int cardTop() {
+		return palette.text() == 0xFFFFFFFF ? 0xFF06070D : CARD_TOP;
+	}
+
+	public static int cardBottom() {
+		return palette.text() == 0xFFFFFFFF ? 0xFF06070D : CARD_BOTTOM;
+	}
+
+	public static int cardBorder() {
+		return palette.text() == 0xFFFFFFFF ? 0x60FFFFFF : CARD_BORDER;
+	}
+
+	/** Accent → pink → cyan gradient used by gauges and highlights. */
+	public static int spectrum(float t) {
+		int a = accent();
+		return t < 0.5f ? Colors.lerp(a, PINK, t * 2) : Colors.lerp(PINK, SECONDARY, (t - 0.5f) * 2);
 	}
 
 	private static volatile java.util.function.IntSupplier accentSource = () -> PRIMARY;

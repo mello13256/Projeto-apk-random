@@ -53,8 +53,8 @@ public class TextField extends Widget {
 	@Override
 	protected void draw(Canvas canvas, UiContext ui) {
 		boolean focus = isFocused();
-		canvas.panel(x, y, width, height, 0xFF0E1019);
-		canvas.outline(x, y, width, height, focus ? Colors.withAlpha(ui.accent(), 0.8f) : PhantomTheme.divider());
+		Shapes.roundRect(canvas, x, y, width, height, Math.min(4, height / 2.0), 0x22FFFFFF);
+		Shapes.roundOutline(canvas, x, y, width, height, Math.min(4, height / 2.0), focus ? Colors.withAlpha(ui.accent(), 0.9f) : PhantomTheme.cardBorder());
 		int textY = y + (height - canvas.lineHeight()) / 2 + 1;
 		int inner = width - 8;
 

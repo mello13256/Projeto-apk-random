@@ -25,6 +25,14 @@ public interface Canvas {
 
 	int lineHeight();
 
+	/**
+	 * Scales everything drawn until {@link #popScale()} (e.g. 0.25 draws in quarter GUI pixels,
+	 * which is physical pixels at GUI scale 4). Used by {@link Shapes} for smooth curves.
+	 */
+	void pushScale(float scale);
+
+	void popScale();
+
 	/** Clips drawing to a rectangle; calls nest and must be balanced with {@link #popClip()}. */
 	void pushClip(int x1, int y1, int x2, int y2);
 
@@ -47,6 +55,11 @@ public interface Canvas {
 		fill(x + 1, y, x + w - 1, y + h, argb);
 		fill(x, y + 1, x + 1, y + h - 1, argb);
 		fill(x + w - 1, y + 1, x + w, y + h - 1, argb);
+	}
+
+	/** Rounded panel (3 GUI px radius) drawn at fine resolution. */
+	default void roundPanel(int x, int y, int w, int h, int argb) {
+		Shapes.roundRect(this, x, y, w, h, Math.min(3, Math.min(w, h) / 2.0), argb);
 	}
 
 	default void centeredText(String text, int centerX, int y, int argb) {

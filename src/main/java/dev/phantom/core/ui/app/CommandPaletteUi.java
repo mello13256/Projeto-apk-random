@@ -71,7 +71,7 @@ public final class CommandPaletteUi extends UiRoot {
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		int listH = Math.max(1, Math.min(ROWS, results.size())) * ROW_H;
 		int boxH = 28 + listH + 16;
-		canvas.panel(boxX, boxY, boxW, boxH, 0xF5121521);
+		canvas.roundPanel(boxX, boxY, boxW, boxH, 0xF5121521);
 		canvas.outline(boxX, boxY, boxW, boxH, PhantomTheme.divider());
 		int ry = boxY + 26;
 
@@ -87,7 +87,7 @@ public final class CommandPaletteUi extends UiRoot {
 			boolean isSelected = i == selected;
 
 			if (isSelected) {
-				canvas.panel(boxX + 4, rowY, boxW - 8, ROW_H - 1, Colors.withAlpha(ui.accent(), 0.22f));
+				canvas.roundPanel(boxX + 4, rowY, boxW - 8, ROW_H - 1, Colors.withAlpha(ui.accent(), 0.22f));
 			}
 
 			String star = m.favourite() ? "★ " : "";

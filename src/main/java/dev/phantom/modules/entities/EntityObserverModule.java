@@ -84,7 +84,7 @@ public final class EntityObserverModule extends Module {
 
 		@Override
 		public void render(Canvas canvas, GameSnapshot game, int x, int y, int width, int height) {
-			canvas.panel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.72f));
+			canvas.roundPanel(x, y, width, height, Colors.withAlpha(PhantomTheme.surface(), 0.72f));
 			int lh = canvas.lineHeight() + 2;
 			int cx = x + 5;
 

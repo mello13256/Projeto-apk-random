@@ -71,11 +71,11 @@ public class Button extends Widget {
 				text = 0xFFFF9AA2;
 			}
 			case GHOST -> {
-				background = isSelected ? Colors.withAlpha(accent, 0.18f) : (hover ? PhantomTheme.surfaceRaised() : 0);
+				background = isSelected ? Colors.withAlpha(accent, 0.20f) : (hover ? 0x14FFFFFF : 0);
 				text = isSelected ? accent : (hover ? PhantomTheme.text() : PhantomTheme.textMuted());
 			}
 			default -> {
-				background = isSelected ? Colors.withAlpha(accent, 0.22f) : (hover ? 0xFF232840 : PhantomTheme.surfaceRaised());
+				background = isSelected ? Colors.withAlpha(accent, 0.22f) : (hover ? 0x2EFFFFFF : 0x18FFFFFF);
 				text = isSelected ? accent : PhantomTheme.text();
 			}
 		}
@@ -86,10 +86,16 @@ public class Button extends Widget {
 		}
 
 		if (Colors.alpha(background) > 0) {
-			canvas.panel(x, y, width, height, background);
+			if (style == Style.PRIMARY && active) {
+				Shapes.glow(canvas, x, y, width, height, height / 2.0, background, hover ? 3 : 2);
+			}
+
+			Shapes.roundRect(canvas, x, y, width, height, Math.min(4, height / 2.0), background);
 		}
 
-		String value = canvas.ellipsize(label.get(), width - 6);
+		String raw = label.get();
+		// Icon labels (1-2 chars) are never truncated; text labels keep a small padding.
+		String value = raw.length() <= 2 ? raw : canvas.ellipsize(raw, width - 6);
 		canvas.text(value, x + (width - canvas.textWidth(value)) / 2, y + (height - canvas.lineHeight()) / 2 + 1, text, false);
 	}
 

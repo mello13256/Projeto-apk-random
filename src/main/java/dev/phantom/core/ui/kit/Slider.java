@@ -23,11 +23,10 @@ public class Slider extends Widget {
 		String value = setting.displayValue();
 		int trackW = trackWidth();
 		int trackY = y + height / 2 - 1;
-		canvas.panel(x, trackY, trackW, 3, 0xFF2A2F45);
-		int filled = (int) Math.round(fraction() * (trackW - 2));
-		canvas.panel(x, trackY, filled + 2, 3, ui.accent());
-		int knobX = x + filled - 2;
-		canvas.panel(knobX, trackY - 3, 6, 9, ui.hovered(this) ? 0xFFFFFFFF : 0xFFE6E8F2);
+		Shapes.roundRect(canvas, x, trackY, trackW, 3, 1.5, 0xFF2A2F45);
+		double filled = fraction() * (trackW - 2);
+		Shapes.roundRect(canvas, x, trackY, filled + 2, 3, 1.5, ui.accent());
+		Shapes.circle(canvas, x + 1 + filled, trackY + 1.5, ui.hovered(this) ? 3.6 : 3.2, 0xFFFFFFFF);
 		canvas.text(value, x + trackW + 4, y + (height - canvas.lineHeight()) / 2 + 1, Colors.fade(PhantomTheme.text(), 0.9f), false);
 	}
 

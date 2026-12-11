@@ -78,8 +78,8 @@ public abstract class UiRoot extends Container {
 		int h = lines.size() * lineH + pad * 2 - 1;
 		int bx = (int) Math.min(ui.mouseX() + 8, canvas.width() - w - pad * 2 - 2);
 		int by = (int) Math.min(ui.mouseY() + 10, canvas.height() - h - 2);
-		canvas.panel(bx, by, w + pad * 2, h, 0xF0121521);
-		canvas.outline(bx, by, w + pad * 2, h, PhantomTheme.divider());
+		Shapes.roundRect(canvas, bx, by, w + pad * 2, h, 3, 0xF5141831);
+		Shapes.roundOutline(canvas, bx, by, w + pad * 2, h, 3, PhantomTheme.cardBorder());
 
 		for (int i = 0; i < lines.size(); i++) {
 			canvas.text(lines.get(i), bx + pad, by + pad + i * lineH, PhantomTheme.text(), false);

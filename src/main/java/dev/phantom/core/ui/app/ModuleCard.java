@@ -43,10 +43,15 @@ final class ModuleCard extends Container {
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		boolean hover = ui.hovered(this);
 		boolean on = module.isEnabled();
-		canvas.panel(x, y, width, height, hover ? 0xFF1C2033 : PhantomTheme.surface());
 
 		if (on) {
-			canvas.fill(x, y + 3, x + 2, y + height - 3, ui.accent());
+			dev.phantom.core.ui.kit.Shapes.glow(canvas, x, y, width, height, PhantomTheme.RADIUS, ui.accent(), 2);
+		}
+
+		InfoCard.card(canvas, x, y, width, height, hover);
+
+		if (on) {
+			dev.phantom.core.ui.kit.Shapes.roundOutline(canvas, x, y, width, height, PhantomTheme.RADIUS, dev.phantom.core.ui.Colors.withAlpha(ui.accent(), 0.55f));
 		}
 
 		String state = !modules.isReady(module.id()) ? "Unavailable"

@@ -46,9 +46,15 @@ public class Toggle extends Widget {
 		int on = isLocked ? 0xFF3A3F55 : ui.accent();
 		int track = Colors.lerp(0xFF2A2F45, on, t);
 		int ty = y + (height - HEIGHT) / 2;
-		canvas.panel(x, ty, WIDTH, HEIGHT, track);
-		int knobX = x + 1 + Math.round(t * (WIDTH - HEIGHT));
-		canvas.panel(knobX, ty + 1, HEIGHT - 2, HEIGHT - 2, isLocked ? 0xFF6A6F85 : 0xFFF4F5FA);
+
+		if (t > 0.5f && !isLocked) {
+			Shapes.glow(canvas, x, ty, WIDTH, HEIGHT, HEIGHT / 2.0, on, 2);
+		}
+
+		Shapes.roundRect(canvas, x, ty, WIDTH, HEIGHT, HEIGHT / 2.0, track);
+		double knob = HEIGHT / 2.0 - 1.5;
+		double kx = x + HEIGHT / 2.0 + t * (WIDTH - HEIGHT);
+		Shapes.circle(canvas, kx, ty + HEIGHT / 2.0, knob, isLocked ? 0xFF6A6F85 : 0xFFF4F5FA);
 	}
 
 	@Override

@@ -61,6 +61,7 @@ public final class GameTracker {
 		game.frameMillis = frames.averageFrameMillis();
 		LocalPlayer player = mc.player;
 		game.inWorld = player != null && mc.level != null;
+		core.metrics().sample(System.currentTimeMillis(), game.fps, game.memoryUsedBytes(), game.pingMillis, game.inWorld ? mc.level.getEntityCount() : 0);
 
 		if (!game.inWorld) {
 			return;

@@ -226,9 +226,9 @@ final class WorkflowsPage extends Container {
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
 			canvas.fill(x + 12, y + height, x + 13, y + height + 6, PhantomTheme.divider());
-			canvas.panel(x, y, width, height, PhantomTheme.surface());
+			canvas.roundPanel(x, y, width, height, PhantomTheme.surface());
 			canvas.fill(x, y, x + 2, y + height, color);
-			canvas.panel(x + 5, y + 6, canvas.textWidth(label) + 6, 11, Colors.withAlpha(color, 0.25f));
+			canvas.roundPanel(x + 5, y + 6, canvas.textWidth(label) + 6, 11, Colors.withAlpha(color, 0.25f));
 			canvas.text(label, x + 8, y + 8, color, false);
 		}
 	}

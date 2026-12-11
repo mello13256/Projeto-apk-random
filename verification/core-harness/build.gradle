@@ -43,3 +43,19 @@ test {
 		exceptionFormat 'full'
 	}
 }
+
+// Preview renderer: draws the real UI code to PNGs via Java2D (no game needed).
+sourceSets {
+	preview {
+		java.srcDirs = ['src/preview/java']
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+		runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+	}
+}
+
+tasks.register('renderPreviews', JavaExec) {
+	classpath = sourceSets.preview.runtimeClasspath
+	mainClass = 'dev.phantom.preview.RenderPreviews'
+	args = [layout.buildDirectory.dir('previews').get().asFile.absolutePath]
+	systemProperty 'java.awt.headless', 'true'
+}

@@ -91,6 +91,17 @@ public final class GuiCanvas implements Canvas {
 	}
 
 	@Override
+	public void pushScale(float scale) {
+		graphics.pose().pushMatrix();
+		graphics.pose().scale(scale, scale);
+	}
+
+	@Override
+	public void popScale() {
+		graphics.pose().popMatrix();
+	}
+
+	@Override
 	public void pushClip(int x1, int y1, int x2, int y2) {
 		graphics.enableScissor(x1, y1, x2, y2);
 	}

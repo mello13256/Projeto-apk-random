@@ -128,13 +128,13 @@ final class ProfilesPage extends Container {
 
 		@Override
 		protected void draw(Canvas canvas, UiContext ui) {
-			canvas.panel(x, y, width, height, PhantomTheme.surface());
+			canvas.roundPanel(x, y, width, height, PhantomTheme.surface());
 			int textY = y + (height - canvas.lineHeight()) / 2 + 1;
 			canvas.text(canvas.ellipsize(text, width - 100), x + 5, textY, PhantomTheme.text(), false);
 
 			if (!badge.isEmpty()) {
 				int bw = canvas.textWidth(badge) + 8;
-				canvas.panel(x + width - bw - 4, y + 3, bw, height - 6, dev.phantom.core.ui.Colors.withAlpha(ui.accent(), 0.25f));
+				canvas.roundPanel(x + width - bw - 4, y + 3, bw, height - 6, dev.phantom.core.ui.Colors.withAlpha(ui.accent(), 0.25f));
 				canvas.text(badge, x + width - bw, textY, ui.accent(), false);
 			}
 		}

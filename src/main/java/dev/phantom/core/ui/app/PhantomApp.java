@@ -4,9 +4,9 @@ import dev.phantom.core.PhantomCore;
 import dev.phantom.core.storage.JsonStore;
 import dev.phantom.core.ui.Colors;
 import dev.phantom.core.ui.PhantomTheme;
-import dev.phantom.core.ui.kit.Button;
 import dev.phantom.core.ui.kit.Canvas;
 import dev.phantom.core.ui.kit.Key;
+import dev.phantom.core.ui.kit.Shapes;
 import dev.phantom.core.ui.kit.KeyInput;
 import dev.phantom.core.ui.kit.TextField;
 import dev.phantom.core.ui.kit.UiContext;
@@ -14,7 +14,7 @@ import dev.phantom.core.ui.kit.UiRoot;
 
 /** The PHANTOM main window: sidebar navigation and the active page. */
 public final class PhantomApp extends UiRoot {
-	private static final int SIDEBAR = 76;
+	private static final int SIDEBAR = 30;
 	private static final int HEADER = 22;
 
 	private final PhantomCore core;
@@ -71,32 +71,56 @@ public final class PhantomApp extends UiRoot {
 		super.frame(canvas, mouseX, mouseY, nowNanos);
 	}
 
+	static String icon(AppState.Page page) {
+		return switch (page) {
+			case DASHBOARD -> "\u25a6";
+			case MODULES -> "\u25c8";
+			case WORLD -> "\u25ce";
+			case PERFORMANCE -> "\u26a1";
+			case AUTOMATION -> "\u2699";
+			case PROFILES -> "\u263b";
+			case EXTENSIONS -> "\u2726";
+			case SETTINGS -> "\u263c";
+		};
+	}
+
 	@Override
 	public void layout(int sw, int sh) {
 		clear();
-		panelW = Math.min(sw - 12, 600);
-		panelH = Math.min(sh - 12, 340);
+		panelW = Math.min(sw - 10, 620);
+		panelH = Math.min(sh - 10, 350);
 		panelX = (sw - panelW) / 2;
 		panelY = (sh - panelH) / 2;
 		bounds(0, 0, sw, sh);
 
-		int navY = panelY + 30;
+		int navY = panelY + 34;
 
 		for (AppState.Page page : AppState.Page.values()) {
-			add(new Button(page.title(), () -> navigate(page))
-					.style(Button.Style.GHOST)
-					.selectedWhen(() -> state.page == page)).bounds(panelX + 6, navY, SIDEBAR - 12, 15);
-			navY += 17;
+			if (page == AppState.Page.SETTINGS) {
+				continue;
+			}
+
+			add(new IconButton(icon(page), page.title(), () -> navigate(page), () -> state.page == page)).bounds(panelX + 6, navY, SIDEBAR - 12, 18);
+			navY += 21;
 		}
 
-		add(new Button("HUD editor", host::openHudEditor).style(Button.Style.GHOST)).bounds(panelX + 6, navY + 6, SIDEBAR - 12, 15);
-		add(new Button("Palette", host::openPalette).style(Button.Style.GHOST).tooltip("Shortcut: " + host.paletteKeyName()))
-				.bounds(panelX + 6, navY + 23, SIDEBAR - 12, 15);
+		add(new IconButton(icon(AppState.Page.SETTINGS), "Settings", () -> navigate(AppState.Page.SETTINGS), () -> state.page == AppState.Page.SETTINGS))
+				.bounds(panelX + 6, panelY + panelH - 46, SIDEBAR - 12, 18);
+		add(new Avatar(() -> navigate(AppState.Page.PROFILES))).bounds(panelX + 7, panelY + panelH - 24, SIDEBAR - 14, SIDEBAR - 14);
 
-		int cx = panelX + SIDEBAR + 8;
-		int cy = panelY + HEADER + 8;
-		int cw = panelW - SIDEBAR - 16;
-		int ch = panelH - HEADER - 14;
+		int barX = panelX + SIDEBAR + 6;
+		int barW = panelW - SIDEBAR - 12;
+		int iconX = barX + barW - 24;
+		add(new IconButton("\u2726", "Command palette (" + host.paletteKeyName() + ")", host::openPalette, () -> false)).bounds(iconX - 44, panelY + 8, 18, 16);
+		add(new IconButton("\u2725", "HUD editor", host::openHudEditor, () -> false)).bounds(iconX - 22, panelY + 8, 18, 16);
+		add(new IconButton("\u266a", "Notifications", () -> navigate(AppState.Page.DASHBOARD), () -> false)
+				.badgeWhen(() -> !core.notifications().recent().isEmpty() && System.currentTimeMillis() - core.notifications().recent().get(0).createdMillis() < 60_000))
+				.bounds(iconX, panelY + 8, 18, 16);
+
+		int cx = panelX + SIDEBAR + 6;
+		int cy = panelY + HEADER + 12;
+		int cw = panelW - SIDEBAR - 12;
+		int ch = panelH - HEADER - 18;
 
 		switch (state.page) {
 			case DASHBOARD -> add(dashboard).build(cx, cy, cw, ch);
@@ -110,6 +134,32 @@ public final class PhantomApp extends UiRoot {
 		}
 	}
 
+	/** Profile avatar: initial of the active profile in an accent ring. */
+	private final class Avatar extends dev.phantom.core.ui.kit.Widget {
+		private final Runnable action;
+
+		Avatar(Runnable action) {
+			this.action = action;
+			tooltip("Profiles");
+		}
+
+		@Override
+		protected void draw(Canvas canvas, UiContext ui) {
+			double r = width / 2.0;
+			Shapes.circle(canvas, x + r, y + r, r, Colors.lerp(ui.accent(), PhantomTheme.SECONDARY, 0.4f));
+			Shapes.circle(canvas, x + r, y + r, r - 1.2, PhantomTheme.background());
+			String initial = core.profiles().active().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+			canvas.text(initial, x + (width - canvas.textWidth(initial)) / 2, y + (height - canvas.lineHeight()) / 2 + 1, PhantomTheme.text(), false);
+			Shapes.circle(canvas, x + width - 1.5, y + height - 1.5, 1.6, PhantomTheme.success());
+		}
+
+		@Override
+		public boolean mouseClicked(double mx, double my, int button, UiContext ui) {
+			action.run();
+			return true;
+		}
+	}
+
 	void navigate(AppState.Page page) {
 		state.page = page;
 		state.openModule = null;
@@ -120,20 +170,41 @@ public final class PhantomApp extends UiRoot {
 	@Override
 	protected void drawBackground(Canvas canvas, UiContext ui) {
 		int accent = ui.accent();
-		canvas.panel(panelX, panelY, panelW, panelH, Colors.withAlpha(PhantomTheme.background(), 0.96f));
-		canvas.panel(panelX, panelY, SIDEBAR, panelH, PhantomTheme.surface());
-		canvas.gradient(panelX + SIDEBAR, panelY, panelX + panelW - 1, panelY + HEADER, Colors.withAlpha(accent, 0.10f), 0x00000000);
-		canvas.textScaled("PHANTOM", panelX + 8, panelY + 9, 1.25f, accent);
-		canvas.text(state.page.title(), panelX + SIDEBAR + 8, panelY + 8, PhantomTheme.text(), false);
-		String right = "Profile: " + core.profiles().active();
-		canvas.text(right, panelX + panelW - canvas.textWidth(right) - 8, panelY + 8, PhantomTheme.textMuted(), false);
-		canvas.fill(panelX + SIDEBAR, panelY + HEADER, panelX + panelW, panelY + HEADER + 1, PhantomTheme.divider());
-		canvas.text("v" + versionLabel(), panelX + 8, panelY + panelH - 12, PhantomTheme.textMuted(), false);
+		Shapes.glow(canvas, panelX, panelY, panelW, panelH, 7, accent, 4);
+		Shapes.roundRectGradient(canvas, panelX, panelY, panelW, panelH, 7, PhantomTheme.WINDOW_TOP, PhantomTheme.WINDOW_BOTTOM);
+		// Soft accent haze in the top-right corner, like the reference's lighting.
+		canvas.gradient(panelX + panelW / 2, panelY + 1, panelX + panelW - 3, panelY + panelH / 3, Colors.withAlpha(accent, 0.06f), 0x00000000);
+		Shapes.roundOutline(canvas, panelX, panelY, panelW, panelH, 7, 0x22FFFFFF);
+		canvas.fill(panelX + SIDEBAR, panelY + 6, panelX + SIDEBAR + 1, panelY + panelH - 6, 0x14FFFFFF);
+
+		// Logo: ringed planet.
+		double lx = panelX + SIDEBAR / 2.0;
+		double ly = panelY + 16;
+		Shapes.circle(canvas, lx, ly, 5.2, Colors.lerp(accent, PhantomTheme.SECONDARY, 0.3f));
+		Shapes.circle(canvas, lx - 1, ly - 1, 3.6, Colors.lerp(accent, 0xFFFFFFFF, 0.25f));
+		Shapes.arc(canvas, lx, ly, 9.5, 1.2, 200, 140, t -> PhantomTheme.spectrum(t));
+
+		// Top bar pill.
+		int barX = panelX + SIDEBAR + 6;
+		int barW = panelW - SIDEBAR - 12;
+		Shapes.roundRect(canvas, barX, panelY + 6, barW, 20, 6, 0x10FFFFFF);
+		Shapes.roundOutline(canvas, barX, panelY + 6, barW, 20, 6, PhantomTheme.cardBorder());
+		canvas.text(state.page.title(), barX + 9, panelY + 12, PhantomTheme.text(), false);
+		String crumb = breadcrumb();
+		int crumbX = barX + 17 + canvas.textWidth(state.page.title());
+		canvas.text(canvas.ellipsize(crumb, barW - (crumbX - barX) - 80), crumbX, panelY + 12, PhantomTheme.textMuted(), false);
 	}
 
-	private static String versionLabel() {
-		String v = PhantomApp.class.getPackage().getImplementationVersion();
-		return v == null ? "dev" : v;
+	private String breadcrumb() {
+		var ctx = core.context().current();
+		String where = switch (ctx.environment()) {
+			case MENU -> "main menu";
+			case SINGLEPLAYER -> ctx.worldId();
+			case MULTIPLAYER -> ctx.worldId();
+		};
+		var grant = core.permissions().currentGrant();
+		String auth = grant.capabilities().isEmpty() ? "" : "  \u00b7  authorized (" + grant.capabilities().size() + ")";
+		return "\u203a  " + core.profiles().active() + "  \u00b7  " + where + auth;
 	}
 
 	@Override
