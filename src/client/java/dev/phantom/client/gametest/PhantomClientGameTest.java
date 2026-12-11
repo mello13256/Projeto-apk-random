@@ -22,7 +22,7 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getClientLevel().waitForChunksRender();
+			world.getConnection().waitForChunksRender();
 			BlockPos p = context.computeOnClient(mc -> mc.player.blockPosition());
 			int x = p.getX();
 			int y = p.getY();
