@@ -34,7 +34,9 @@ public final class VanillaGraphicsBackend implements GraphicsBackend {
 	@Override
 	public String active() {
 		try {
-			return RenderSystem.getBackendDescription();
+			// Backend name ("Vulkan" / "OpenGL") and the GPU it runs on.
+			var info = RenderSystem.getDevice().getDeviceInfo();
+			return info.backendName() + " · " + info.name();
 		} catch (RuntimeException e) {
 			return "unknown";
 		}
