@@ -2,17 +2,12 @@ name: API dump (javap of Minecraft 26.4 classes)
 
 # Prints real class signatures from the Minecraft jar that Loom resolves, so code is
 # written against verified APIs. Output goes to the job log only.
+# workflow_dispatch only works from the default branch, so this runs when the
+# request files under .github/api-dump/ change on phantom-build.
 on:
-  workflow_dispatch:
-    inputs:
-      patterns:
-        description: "Regex over class entry names to list (e.g. 'gui/screens/inventory|MapColor')"
-        required: false
-        default: ''
-      classes:
-        description: "Space-separated fully qualified classes for javap -protected"
-        required: false
-        default: ''
+  push:
+    branches: [phantom-build]
+    paths: ['.github/api-dump/**']
 
 jobs:
   dump:
@@ -35,13 +30,13 @@ jobs:
           echo "Minecraft jar: $MC"
           find ~/.gradle .gradle -type f -name 'minecraft-*.jar' 2>/dev/null | head
       - name: List matching classes
-        if: inputs.patterns != ''
         run: |
-          unzip -Z1 "$MC" | grep '\.class$' | grep -E "${{ inputs.patterns }}" | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | sort | head -n 1500
+          PAT=$(grep -v '^#' .github/api-dump/patterns.txt | paste -sd'|' -)
+          [ -z "$PAT" ] && exit 0
+          unzip -Z1 "$MC" | grep '\.class$' | grep -E "$PAT" | grep -v '\$[0-9]' | sed 's/\.class$//; s#/#.#g' | sort | head -n 1500
       - name: javap
-        if: inputs.classes != ''
         run: |
-          for c in ${{ inputs.classes }}; do
+          for c in $(grep -v '^#' .github/api-dump/classes.txt); do
             echo "=================== $c"
             javap -protected -cp "$MC" "$c" 2>&1 | head -n 400
           done
