@@ -1,5 +1,10 @@
 # Verificação de API (Minecraft 26.4 / Fabric API 0.169.3+26.4)
 
+> **Desde a 0.2.0:**
+> - Além do código-fonte do Fabric API, as assinaturas do próprio Minecraft são conferidas com javap no CI (`.github/workflows/api-dump.yml`).
+> - Toda a camada cliente é compilada contra o jar real a cada push.
+> - Classes conferidas por javap: Screen, GuiEventListener, os records de input, GuiGraphicsExtractor, Font, Minecraft, ServerData, ClientLevel, Entity, LivingEntity, EntityType, MobCategory, Inventory, Abilities, Player, ServerPlayer, MultiPlayerGameMode, GameType, ResourceKey, Holder, PlayerInfo, ClientPacketListener, Options, KeyMapping, InputConstants, MapColor, ItemStack, AbstractContainerScreen e AbstractContainerMenu.
+
 Regra do projeto: nenhuma API inventada. Cada símbolo do Minecraft/Fabric usado em `src/client` está listado abaixo com a origem da confirmação. A fonte primária é o código-fonte do Fabric API na tag `0.169.3+26.4`: a definição da API ou um uso real em código/testmod que compila contra 26.4.
 
 | Símbolo | Usado em | Confirmado por |

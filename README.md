@@ -1,6 +1,6 @@
 # PHANTOM Client
 
-Cliente modular para Minecraft Java 26.4 (Fabric). Fase atual: **1 — Fundação**.
+Cliente modular para Minecraft Java 26.4 (Fabric). Versão **0.2.0-alpha** — ver `docs/PROJECT_STATUS.md`.
 
 ## Requisitos
 
@@ -24,28 +24,38 @@ gradle test -PgsonJar=/caminho/gson.jar -PjunitJar=/caminho/junit-4.13.2.jar
 
 ## Estado da verificação
 
-| O quê | Resultado |
-|---|---|
-| Núcleo (`src/main`) compilado com `-Xlint:all -Werror` | ✅ |
-| 68 testes do núcleo | ✅ todos passando |
-| Camada cliente (`src/client`) compilada contra stubs com as assinaturas conferidas | ✅ (checa o meu código, não a API real) |
-| `./gradlew build` com Minecraft real | ⏳ **não executado** — o ambiente onde isto foi escrito não acessa `maven.fabricmc.net` nem os servidores da Mojang |
-| Teste no jogo | ⏳ pendente |
+Ver `docs/FEATURE_MATRIX.md` (status IMPL/TEST/JOGO por funcionalidade) e `docs/PROJECT_STATUS.md`.
 
-## Checklist de verificação no jogo (fase 1)
+## Checklist de verificação no jogo (0.2.0)
 
-1. `./gradlew runClient` abre sem crash. O `latest.log` deve mostrar `PHANTOM core started: 1 module(s), config FRESH`.
-2. Entrar num mundo: o painel aparece no canto superior esquerdo com FPS, XYZ e DIR. O FPS mostra `...` no primeiro segundo.
-3. Andar e girar a câmera: XYZ e direção acompanham. Olhar para o norte deve mostrar `N (-Z)`.
-4. Right Shift abre a ClickGUI com fade. ESC fecha.
-5. Desligar o HUD Essentials faz o painel sumir; religar faz voltar.
-6. Em configurações do módulo: mudar Position, as opções e Background opacity (−/+) tem efeito imediato.
-7. Em "Client settings": trocar Accent colour muda a barra do HUD e o cabeçalho da GUI. Desligar Animations remove o fade.
-8. Fechar o jogo, abrir de novo: tudo continua como foi deixado (`config/phantom/phantom.json`).
-9. Corromper o `phantom.json` (apagar uma chave `}`) e abrir: o jogo inicia, aparece um `phantom.corrupt-*.json` e um aviso no log.
-10. Controls → categoria "PHANTOM" → "Open PHANTOM" aparece e pode ser remapeado.
-
-Anote o resultado de cada passo (ou o crash log) para fecharmos a fase 1 e marcar **VERIFIED IN GAME**.
+1. **Abrir o jogo.** O jogo abre, e o `latest.log` mostra `PHANTOM core started: 8 module(s) ... profile default`.
+2. **HUD no mundo.**
+   - O painel do HUD Essentials aparece no canto superior esquerdo.
+   - O toast "Profile" pode aparecer no canto superior direito.
+3. **Right Shift: janela principal.**
+   - Percorrer todas as páginas da barra lateral.
+   - Algum texto cortado ou sobreposto? Mandar screenshot.
+4. **Modules.**
+   - Filtros, busca, ligar/desligar pelo toggle.
+   - Clicar num card abre a gaveta; mudar configurações; ⭐ favorito aparece no Dashboard.
+5. **\` (crase): palette.**
+   - Digitar "perf" e Enter: o relatório é salvo em `config/phantom/reports/`.
+   - Tab marca um comando como favorito.
+6. **H: editor de HUD.**
+   - Arrastar os painéis; o snapping nas bordas e no centro funciona.
+   - Done, sair e entrar: as posições se mantêm.
+7. **World.** "Add here" cria um waypoint; a lista no HUD mostra a seta e a distância corretas ao girar.
+8. **Performance.** Ligar o módulo Frame-time Graph; a página mostra a tabela de custo por módulo.
+9. **Entity Observer.**
+   - Ligar o módulo; animais e monstros visíveis aparecem com distância e vida.
+   - Atrás de uma parede, somem.
+10. **Advantage em singleplayer.**
+    - Ligar Authorized Flight; dois toques no pulo para voar. Desligar: o voo some.
+    - Auto Tool troca para a picareta ao minerar pedra.
+11. **Advantage no Aternos.** Os módulos aparecem como "Locked" e não ligam, que é o esperado.
+12. **Profiles.**
+    - Criar "build"; mudar algo; voltar para "default": tudo restaurado.
+    - Adicionar uma regra para o mundo atual.
 
 ## Estrutura
 

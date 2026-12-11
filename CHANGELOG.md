@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.2.0-alpha] — 2026-12-11
+
+### Adicionado
+- **Núcleo:**
+  - ContextEngine
+  - ProfileManager (snapshots completos, regras automáticas por servidor, mundo ou modo de jogo)
+  - CompatibilityManager
+  - ExtensionManager (aprovação por versão, permissões declaradas, namespace obrigatório)
+  - NotificationCenter
+  - CommandRegistry (busca fuzzy, histórico, favoritos, comandos dinâmicos)
+  - AuthorizationPolicy (singleplayer = dono; multiplayer exige o Companion)
+  - armazenamento atômico compartilhado
+- **Toolkit de UI no núcleo** sobre `Canvas` (testável sem o jogo).
+- **Janela principal:** Dashboard, Modules (cards, busca, filtros, favoritos, gaveta), World, Performance, Profiles, Extensions, Settings.
+- **Command palette** (tecla \`) e **editor de HUD** (tecla H) com snapping. Posições do HUD salvas por perfil.
+- **Módulos:**
+  - Notifications (toasts)
+  - Frame-time Graph
+  - Waypoints (por mundo, export/import)
+  - Entity Observer
+  - Authorized Flight, Auto Tool, Entity Awareness (Advantage)
+- **HUD Essentials:** ping, biome e memória.
+- **Performance Lab:** frame times, 1% low, p99, travadas, profiling por módulo e relatório.
+- **CI:** workflow `api-dump.yml`, que verifica assinaturas do Minecraft 26.4 via javap.
+
+### Alterado
+- A ClickGUI de botões vanilla foi substituída pela janela própria.
+- O HUD Essentials perdeu a opção "canto"; o posicionamento agora é livre pelo editor de HUD.
+
 ## [0.1.1-phase1] — 2026-12-11
 
 ### Corrigido
