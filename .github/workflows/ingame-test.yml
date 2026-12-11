@@ -1,0 +1,67 @@
+name: In-game test (real Minecraft client)
+
+# Starts Minecraft 26.4 with the PHANTOM jar under a virtual display (Xvfb + Mesa Vulkan), runs
+# PhantomClientGameTest and publishes the screenshots to the `phantom-screens` branch.
+on:
+  push:
+    branches: [phantom-build]
+    paths: ['src/**', 'build.gradle', 'gradle.properties', '.github/workflows/ingame-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ingame:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Virtual display and software Vulkan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Run the game test
+        run: |
+          chmod +x gradlew
+          ./gradlew runProductionClientGameTest --stacktrace --no-configuration-cache
+
+      - name: Game log
+        if: always()
+        run: |
+          f=$(find run -name 'latest.log' | head -n 1)
+          [ -n "$f" ] && grep -nE "PHANTOM|phantom|ERROR|Exception|Mixin|mixin|gametest|GameTest|screenshot" "$f" | grep -v "DEBUG" | tail -n 250 || echo "no log"
+          find run -name 'crash-*.txt' -exec sh -c 'echo "== $1"; head -n 120 "$1"' _ {} \;
+
+      - name: Publish screenshots
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          find run -name '*.png' -path '*screenshot*' -exec cp {} /tmp/shots/ \;
+          ls -la /tmp/shots
+          [ -z "$(ls -A /tmp/shots)" ] && exit 0
+          cd /tmp/shots
+          git init -q -b phantom-screens
+          git config user.name "PHANTOM CI"
+          git config user.email "ci@users.noreply.github.com"
+          echo "Screenshots from run ${{ github.run_id }} (commit ${{ github.sha }})" > README.md
+          git add -A && git commit -qm "In-game screenshots ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phantom-screens
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ingame-test
+          path: |
+            run/**/*.png
+            run/logs/
+            run/crash-reports/

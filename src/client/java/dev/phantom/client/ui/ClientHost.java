@@ -41,6 +41,13 @@ public final class ClientHost implements AppHost {
 		mc().gui.setScreen(new UiScreen("PHANTOM", root, root::onClose));
 	}
 
+	/** Opens the main app on a given page (used by the in-game test). */
+	public void openPage(dev.phantom.core.ui.app.AppState.Page page) {
+		openMainApp();
+		app.state().page = page;
+		app.invalidate();
+	}
+
 	@Override
 	public void openPalette() {
 		mc().gui.setScreen(new UiScreen("PHANTOM command palette", new CommandPaletteUi(core, this), () -> { }));

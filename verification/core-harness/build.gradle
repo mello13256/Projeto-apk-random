@@ -18,7 +18,7 @@ sourceSets {
 		resources.srcDirs = []
 	}
 	test {
-		java.srcDirs = [new File(projectRoot, 'src/test/java')]
+		java.srcDirs = [new File(projectRoot, 'src/test/java'), new File(projectRoot, 'examples/session-timer-extension/src/main/java')]
 		resources.srcDirs = []
 	}
 }

@@ -36,6 +36,17 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	testImplementation 'junit:junit:4.13.2'
+
+	// Fabric API for the production-style in-game test run below.
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Launches the real Minecraft client with this jar and runs dev.phantom.client.gametest.PhantomClientGameTest
+// (Fabric client gametest API), which takes screenshots of every PHANTOM screen. Used by .github/workflows/ingame-test.yml.
+tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add('-Dfabric.client.gametest')
+	jvmArgs.add('-Dfabric.client.gametest.disableNetworkSynchronizer=true')
+	useXVFB = true
 }
 
 processResources {

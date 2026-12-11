@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "session_timer",
+  "version": "1.0.0",
+  "name": "Session Timer (PHANTOM extension example)",
+  "description": "Example extension for the PHANTOM client.",
+  "environment": "client",
+  "entrypoints": {
+    "phantom:extension": ["com.example.sessiontimer.SessionTimerExtension"]
+  },
+  "depends": {
+    "phantom": "*"
+  },
+  "custom": {
+    "phantom": {
+      "api_version": 1,
+      "permissions": ["modules", "events", "notifications", "commands"]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+package dev.phantom.client.gametest;
+
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import dev.phantom.client.PhantomClient;
+import dev.phantom.core.PhantomCore;
+import dev.phantom.core.ui.app.AppState;
+import dev.phantom.modules.building.BuildingSuiteModule;
+import dev.phantom.modules.inventory.InventorySearchModule;
+
+/**
+ * Runs the real game (CI: {@code runProductionClientGameTest}) and exercises PHANTOM in a singleplayer world,
+ * saving screenshots of every screen. Only invoked when Fabric's client gametest mode is enabled; never in normal play.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class PhantomClientGameTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getClientLevel().waitForChunksRender();
+			BlockPos p = context.computeOnClient(mc -> mc.player.blockPosition());
+			int x = p.getX();
+			int y = p.getY();
+			int z = p.getZ();
+
+			// Some terrain so the minimap has something to show, and items for the inventory screens.
+			world.getServer().runCommand(String.format("fill %d %d %d %d %d %d water", x + 4, y - 1, z - 12, x + 14, y - 1, z - 2));
+			world.getServer().runCommand(String.format("fill %d %d %d %d %d %d stone", x - 14, y - 1, z + 3, x - 4, y + 2, z + 9));
+			world.getServer().runCommand(String.format("fill %d %d %d %d %d %d oak_log", x - 3, y, z - 8, x - 3, y + 4, z - 8));
+			world.getServer().runCommand("give @a oak_log 64");
+			world.getServer().runCommand("give @a spruce_log 17");
+			world.getServer().runCommand("give @a diamond_sword");
+			world.getServer().runCommand("give @a cobblestone 40");
+			world.getServer().runCommand("give @a fishing_rod");
+			world.getServer().runCommand("give @a birch_log 9");
+			context.waitTicks(5);
+
+			context.runOnClient(mc -> {
+				PhantomCore core = PhantomClient.core();
+				core.waypoints().add("Base", x + 20, y, z + 20, "minecraft:overworld", 0x55D6E8);
+				core.waypoints().add("Mine", x - 30, y, z - 25, "minecraft:overworld", 0xE879F9);
+				core.modules().enable("performance.chunks");
+				core.modules().enable("advantage.combat_lab");
+				core.modules().enable(BuildingSuiteModule.ID);
+				core.modules().find(BuildingSuiteModule.ID).map(BuildingSuiteModule.class::cast).ifPresent(b -> {
+					b.setCorner(1, x - 14, y - 1, z + 3);
+					b.setCorner(2, x - 4, y + 2, z + 9);
+				});
+				core.commands().execute("replay.start");
+			});
+
+			context.getInput().lookAt(160, 20);
+			context.waitTicks(140);
+			context.takeScreenshot("phantom-01-hud");
+
+			context.getInput().holdKey(PhantomClient.zoomKey());
+			context.waitTicks(30);
+			context.takeScreenshot("phantom-02-zoom");
+			context.getInput().releaseKey(PhantomClient.zoomKey());
+			context.waitTicks(30);
+
+			int shot = 3;
+
+			for (AppState.Page page : AppState.Page.values()) {
+				context.runOnClient(mc -> PhantomClient.host().openPage(page));
+				context.waitTicks(25);
+				context.takeScreenshot(String.format("phantom-%02d-app-%s", shot++, page.name().toLowerCase()));
+			}
+
+			context.runOnClient(mc -> PhantomClient.host().openPalette());
+			context.waitTicks(10);
+			context.takeScreenshot(String.format("phantom-%02d-palette", shot++));
+
+			context.runOnClient(mc -> {
+				PhantomClient.core().modules().find(InventorySearchModule.ID).map(InventorySearchModule.class::cast).ifPresent(m -> m.rememberQuery("log -birch"));
+				mc.gui.setScreen(new InventoryScreen(mc.player));
+			});
+			context.waitTicks(10);
+			context.takeScreenshot(String.format("phantom-%02d-inventory-search", shot++));
+			context.setScreen(() -> null);
+			context.waitTicks(5);
+
+			context.runOnClient(mc -> PhantomClient.core().commands().execute("replay.stop"));
+			context.waitTicks(5);
+		}
+	}
+}

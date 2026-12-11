@@ -17,6 +17,7 @@
     "main": [
       "dev.phantom.server.PhantomCompanion"
     ],
+    "fabric-client-gametest": ["dev.phantom.client.gametest.PhantomClientGameTest"],
     "client": [
       "dev.phantom.client.PhantomClient"
     ]

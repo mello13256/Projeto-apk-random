@@ -184,6 +184,14 @@ public final class PhantomClient implements ClientModInitializer {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
+	public static ClientHost host() {
+		return host;
+	}
+
+	public static KeyMapping zoomKey() {
+		return zoomKey;
+	}
+
 	public static PhantomCore core() {
 		return core;
 	}
