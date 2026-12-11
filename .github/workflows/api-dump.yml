@@ -41,3 +41,11 @@ jobs:
             echo "=================== $c"
             javap -protected -cp "$MC" "$c" 2>&1 | head -n 1200
           done
+      - name: bytecode
+        run: |
+          [ -f .github/api-dump/code.txt ] || exit 0
+          for c in $(grep -v '^#' .github/api-dump/code.txt); do
+            echo "=================== CODE $c"
+            javap -c -p -cp "$MC" "$c" 2>&1 | grep -nE "^  [a-z].*\(|[Ff]ov|getFov|fov" | head -n 300
+          done
+
