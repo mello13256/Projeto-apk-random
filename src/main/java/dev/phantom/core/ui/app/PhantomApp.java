@@ -51,6 +51,13 @@ public final class PhantomApp extends UiRoot {
 		this.workflows = new WorkflowsPage(core, this);
 	}
 
+	/** Shows the Automation page with a workflow open in the editor. */
+	public void openWorkflow(dev.phantom.core.automation.Workflow workflow) {
+		state().page = AppState.Page.AUTOMATION;
+		workflows.select(workflow);
+		invalidate();
+	}
+
 	public AppState state() {
 		return state;
 	}

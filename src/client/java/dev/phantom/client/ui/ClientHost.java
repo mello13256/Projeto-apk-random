@@ -48,6 +48,12 @@ public final class ClientHost implements AppHost {
 		app.invalidate();
 	}
 
+	/** Opens the workflow editor on a workflow (used by the in-game test). */
+	public void openWorkflow(dev.phantom.core.automation.Workflow workflow) {
+		openMainApp();
+		app.openWorkflow(workflow);
+	}
+
 	@Override
 	public void openPalette() {
 		mc().gui.setScreen(new UiScreen("PHANTOM command palette", new CommandPaletteUi(core, this), () -> { }));

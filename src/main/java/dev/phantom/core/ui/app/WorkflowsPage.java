@@ -82,6 +82,11 @@ final class WorkflowsPage extends Container {
 		return options[0];
 	}
 
+	/** Opens a workflow in the editor (used by the in-game test). */
+	void select(Workflow workflow) {
+		draft = new Draft(workflow);
+	}
+
 	void build(int px, int py, int pw, int ph) {
 		bounds(px, py, pw, ph);
 		clear();

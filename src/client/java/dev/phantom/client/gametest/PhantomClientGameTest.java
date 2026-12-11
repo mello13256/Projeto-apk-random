@@ -81,6 +81,15 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 				context.takeScreenshot(String.format("phantom-%02d-app-%s", shot++, page.name().toLowerCase()));
 			}
 
+			context.runOnClient(mc -> {
+				var workflow = dev.phantom.core.automation.AutomationEngine.creativeBuildingTemplate();
+				PhantomClient.core().automation().save(workflow);
+				PhantomClient.core().automation().run(workflow, "test");
+				PhantomClient.host().openWorkflow(workflow);
+			});
+			context.waitTicks(25);
+			context.takeScreenshot(String.format("phantom-%02d-workflow-editor", shot++));
+
 			context.runOnClient(mc -> PhantomClient.host().openPalette());
 			context.waitTicks(10);
 			context.takeScreenshot(String.format("phantom-%02d-palette", shot++));
