@@ -1,10 +1,10 @@
 # Matriz de funcionalidades
 
 - **IMPL**: código escrito e compilado contra Minecraft 26.4 real (CI).
-- **TEST**: testes automatizados executados e passando (104 testes no núcleo).
+- **TEST**: testes automatizados executados e passando.
 - **JOGO**: verificado rodando o Minecraft.
 
-Atualizado em 11/12/2026, build `0.2.0-alpha`.
+Atualizado em 11/12/2026, build `0.3.0-alpha` (113 testes no núcleo).
 
 ## Fase 1: Núcleo
 
@@ -31,7 +31,7 @@ Atualizado em 11/12/2026, build `0.2.0-alpha`.
 | Navegador de módulos (cards, filtros, busca, favoritos, gaveta de config) | ✅ | ✅ | ❌ | |
 | Command Palette (fuzzy, histórico, favoritos) | ✅ | ✅ | ❌ | Tecla \` |
 | Editor de HUD (arrastar, snapping, reset) | ✅ | ✅ | ❌ | Tecla H |
-| Temas | 🟡 | ✅ | ❌ | Cor de destaque + animações; alto contraste na fase 11 |
+| Temas | ✅ | ✅ | ❌ | Cor de destaque, alto contraste, paletas para daltonismo |
 | Seleção de perfis | ✅ | ✅ | ❌ | |
 | Notificações em toast | ✅ | ✅ | ❌ | |
 
@@ -71,15 +71,45 @@ Atualizado em 11/12/2026, build `0.2.0-alpha`.
 | Entity Awareness | ✅ | 🟡 | ❌ | |
 | Combat Lab, World Exploration Lab, Auto Build, Auto Fish, macros | ❌ | ❌ | ❌ | |
 
-## Fases 4, 5, 6, 10, 11, 12, 13 e 14
+## Fase 10: Server Companion
 
-| Fase | Estado | Detalhe |
-|---|---|---|
-| Inventory Intelligence (4) | ❌ não iniciada | APIs de inventário e container já verificadas |
-| Building Suite (5) | ❌ não iniciada | |
-| Camera Studio e Replay (6) | ❌ não iniciada | |
-| Server Companion (10) | ❌ não iniciada | Desenho pronto em SERVER_COMPANION.md |
-| Accessibility (11) | 🟡 parcial | Só "animações desligadas" (movimento reduzido) |
-| Automation Studio (12) | ❌ não iniciada | |
-| Visual Scripting (13) | ❌ não iniciada | |
-| Extensions (14) | 🟡 parcial | API, descoberta, aprovação e tela prontos; nenhuma extensão de exemplo |
+| Item | IMPL | TEST | JOGO | Notas |
+|---|:-:|:-:|:-:|---|
+| Handshake (hello → capabilities) | ✅ | ✅ protocolo | ❌ | Payloads JSON via Fabric Networking |
+| Política por capability (`everyone`, `ops`, `none`, lista de nomes) | ✅ | ✅ | ❌ | Padrão: tudo negado |
+| Voo aplicado pelo servidor, com nova checagem a cada pedido | ✅ | — | ❌ | |
+| `/phantom reload`, `/phantom status` (só ops) | ✅ | — | ❌ | |
+| Grant preso ao servidor (nunca passa para outro) | ✅ | ✅ | ❌ | |
+
+## Fase 11: Accessibility
+
+| Item | IMPL | TEST | JOGO | Notas |
+|---|:-:|:-:|:-:|---|
+| Alto contraste | ✅ | ✅ | ❌ | Afeta a UI e o HUD inteiros |
+| Modos para daltonismo (vermelho-verde, azul-amarelo; Okabe-Ito) | ✅ | ✅ | ❌ | Inclui as cores das categorias de entidades |
+| Movimento reduzido | ✅ | ✅ | ❌ | Opção "Animations" |
+| Escala da UI | 🟡 | — | — | Segue a escala de GUI do Minecraft |
+| Fontes próprias, indicadores sonoros, controles próprios | ❌ | ❌ | ❌ | |
+
+## Fases 12 e 13: Automation e Visual Scripting
+
+| Item | IMPL | TEST | JOGO | Notas |
+|---|:-:|:-:|:-:|---|
+| Motor de workflows (7 eventos, 7 condições, 7 ações, variáveis) | ✅ | ✅ | ❌ | Sem código arbitrário |
+| Validação, execução manual, log de execução | ✅ | ✅ | ❌ | |
+| Ações de módulo respeitam autorização | ✅ | ✅ | ❌ | |
+| Limite de aninhamento; workflows não iniciam workflows | ✅ | ✅ | ❌ | |
+| Editor de nós (EVENT → IF → DO, vertical) | ✅ | ✅ (renderiza) | ❌ | Encadeamento linear, sem grafo livre com fios |
+| Rodar workflow pela palette (atalhos) | ✅ | — | ❌ | |
+| Import/export de workflows | 🟡 | — | — | Via `workflows.json` |
+
+## Ainda não iniciadas
+
+| Fase | Detalhe |
+|---|---|
+| Inventory Intelligence (4) | APIs de inventário e container já verificadas |
+| Building Suite (5) | |
+| Camera Studio e Replay (6) | |
+| Minimapa e mapa global (3) | |
+| Combat Lab, World Exploration Lab, Auto Fish, Auto Build (9) | |
+| Extensão de exemplo (14) | |

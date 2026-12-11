@@ -32,3 +32,7 @@ Remapeáveis em Opções → Controles → PHANTOM.
 - **O jogo não abre e menciona "phantom" duas vezes:** há duas versões na pasta `mods`.
 - **Config corrompida:** o PHANTOM renomeia o arquivo para `phantom.corrupt-<data>.json` e inicia com os padrões.
 - **Módulo "Locked":** precisa de autorização. Em singleplayer, confira a opção em Settings; em multiplayer é preciso o Server Companion.
+
+## Servidor (opcional): Phantom Server Companion
+
+Ver `SERVER_COMPANION.md`. Mesmo jar + Fabric API num servidor Fabric 26.4; regras em `config/phantom-companion.json`.

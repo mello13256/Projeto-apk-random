@@ -1,6 +1,6 @@
 # PHANTOM Client
 
-Cliente modular para Minecraft Java 26.4 (Fabric). Versão **0.2.0-alpha** — ver `docs/PROJECT_STATUS.md`.
+Cliente modular para Minecraft Java 26.4 (Fabric). Versão **0.3.0-alpha** — ver `docs/PROJECT_STATUS.md`.
 
 ## Requisitos
 
@@ -26,7 +26,7 @@ gradle test -PgsonJar=/caminho/gson.jar -PjunitJar=/caminho/junit-4.13.2.jar
 
 Ver `docs/FEATURE_MATRIX.md` (status IMPL/TEST/JOGO por funcionalidade) e `docs/PROJECT_STATUS.md`.
 
-## Checklist de verificação no jogo (0.2.0)
+## Checklist de verificação no jogo (0.3.0)
 
 1. **Abrir o jogo.** O jogo abre, e o `latest.log` mostra `PHANTOM core started: 8 module(s) ... profile default`.
 2. **HUD no mundo.**
@@ -52,8 +52,17 @@ Ver `docs/FEATURE_MATRIX.md` (status IMPL/TEST/JOGO por funcionalidade) e `docs/
 10. **Advantage em singleplayer.**
     - Ligar Authorized Flight; dois toques no pulo para voar. Desligar: o voo some.
     - Auto Tool troca para a picareta ao minerar pedra.
-11. **Advantage no Aternos.** Os módulos aparecem como "Locked" e não ligam, que é o esperado.
-12. **Profiles.**
+11. **Advantage no Aternos sem o Companion.** Os módulos aparecem como "Locked" e não ligam, que é o esperado.
+12. **Companion.**
+    - Instalar o jar + Fabric API no servidor (software Fabric).
+    - Em `phantom-companion.json`, pôr `"phantom.movement.flight": {"allow": "ops"}` e rodar `/phantom reload`.
+    - Entrar como op: aparece o toast "Server authorization"; o Authorized Flight liga e você voa.
+    - Mudar a regra para `none` e rodar `/phantom reload`: o voo é removido e o módulo desliga.
+13. **Settings.** Ligar High contrast e trocar Colour vision: as cores da UI e do HUD mudam.
+14. **Automation.**
+    - "+ Example from spec" e depois entrar no criativo: o perfil "building" é ativado, com toast.
+    - Criar um workflow novo com Save e testar Run.
+15. **Profiles.**
     - Criar "build"; mudar algo; voltar para "default": tudo restaurado.
     - Adicionar uma regra para o mundo atual.
 

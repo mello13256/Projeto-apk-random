@@ -6,29 +6,28 @@
 
 ## Último build e testes bem-sucedidos
 
-- CI `build.yml` no commit desta sessão: JDK 25, Loom 1.19.7, `compileJava`, `compileClientJava`, `test` e `build` OK.
-- Núcleo: 104 testes, 0 falhas (`verification/core-harness`, JDK 21 local, jars locais de Gson 2.13.1 e JUnit 4.13.2).
+- CI `build.yml`, 0.3.0-alpha: compila cliente, núcleo e Companion contra o 26.4.
+- Núcleo: 113 testes, 0 falhas.
 
 ## Fases
 
 | Fase | Estado |
 |---|---|
-| 1 Núcleo | ✅ |
-| 2 Interface | ✅ (falta tema de alto contraste) |
+| 1 Núcleo, 2 Interface, 7 Performance, 8 Entities, 10 Companion, 11 Accessibility, 12/13 Automation | ✅ (com as lacunas listadas em FEATURE_MATRIX) |
 | 3 World | 🟡 waypoints ok; falta minimapa e mapa global |
-| 7 Performance | ✅ (falta diagnóstico de chunks) |
-| 8 Entities | ✅ |
 | 9 Advantage | 🟡 3 ferramentas |
 | 14 Extensions | 🟡 sem extensão de exemplo |
-| 4, 5, 6, 10, 11, 12, 13 | ❌ |
+| 4 Inventory, 5 Building, 6 Camera/Replay | ❌ |
 
 ## Próximas ações (prioridade)
 
-1. Pedir ao Meln o resultado do checklist de jogo da 0.2.0 (README). Corrigir o que aparecer antes de avançar.
-2. Server Companion (desenho em `docs/SERVER_COMPANION.md`): subprojeto Gradle `companion/`; verificar `PayloadTypeRegistry`/`StreamCodec` do 26.4 no fabric-api 0.169.3.
-3. Accessibility: alto contraste e paletas para daltonismo. `PhantomTheme` precisa virar uma instância trocável.
-4. Minimapa: verificar `DynamicTexture(NativeImage)`, `TextureManager.register` e o blit de textura dinâmica no `GuiGraphicsExtractor`.
-5. Motor de automação (núcleo) e depois o editor de nós.
+1. Pedir ao Meln o resultado do checklist de jogo (README), incluindo o teste do Companion num servidor. Corrigir o que aparecer antes de avançar.
+2. Inventory Intelligence:
+   - Verificar `ScreenEvents.afterExtract`/`ScreenKeyboardEvents` do fabric-screen-api 0.169.3.
+   - Busca com destaque de slots em `AbstractContainerScreen` (campos `leftPos`, `topPos`, `menu.slots` já verificados).
+3. Minimapa: verificar `DynamicTexture`/`NativeImage`/`TextureManager` (já pedidos no dump4: `/tmp/dump4.txt` ou rodar de novo) e o blit de textura no `GuiGraphicsExtractor`.
+4. Combat Lab (estatísticas locais) e Auto Fish autorizado (verificar `FishingHook` no dump3).
+5. Building Suite, Camera Studio, Replay: exigem renderização no mundo; verificar a API de world render do Fabric 26.4 antes.
 
 ## Arquivos-chave
 

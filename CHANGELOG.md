@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0-alpha] — 2026-12-11
+
+### Adicionado
+- **Phantom Server Companion** (mesmo jar, entrypoint de servidor):
+  - handshake e política por capability (`phantom-companion.json`, padrão nega tudo)
+  - voo aplicado e rechecado pelo servidor
+  - `/phantom reload|status`
+- Cliente: o grant do Companion fica preso ao servidor que o enviou; o Authorized Flight funciona em multiplayer via Companion.
+- **Accessibility:** alto contraste e modos de visão de cor (Okabe-Ito), aplicados a toda a UI, ao HUD e às categorias de entidades.
+- **Automation Studio:**
+  - workflows declarativos (eventos, condições, ações, variáveis), sem código arbitrário
+  - validação e log de execução
+  - editor de nós na página Automation
+  - workflows na palette
+  - exemplo do spec (Creative → perfil Building)
+
 ## [0.2.0-alpha] — 2026-12-11
 
 ### Adicionado
