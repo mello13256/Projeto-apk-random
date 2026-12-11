@@ -1,6 +1,6 @@
 # PHANTOM Client
 
-Cliente modular para Minecraft Java 26.4 (Fabric). Versão **0.3.0-alpha** — ver `docs/PROJECT_STATUS.md`.
+Cliente modular para Minecraft Java 26.4 (Fabric). Versão **0.5.0-beta** — ver `docs/PROJECT_STATUS.md`.
 
 ## Requisitos
 
@@ -26,52 +26,29 @@ gradle test -PgsonJar=/caminho/gson.jar -PjunitJar=/caminho/junit-4.13.2.jar
 
 Ver `docs/FEATURE_MATRIX.md` (status IMPL/TEST/JOGO por funcionalidade) e `docs/PROJECT_STATUS.md`.
 
-## Checklist de verificação no jogo (0.3.0)
+## Teste automático no jogo
 
-1. **Abrir o jogo.** O jogo abre, e o `latest.log` mostra `PHANTOM core started: 8 module(s) ... profile default`.
-2. **HUD no mundo.**
-   - O painel do HUD Essentials aparece no canto superior esquerdo.
-   - O toast "Profile" pode aparecer no canto superior direito.
-3. **Right Shift: janela principal.**
-   - Percorrer todas as páginas da barra lateral.
-   - Algum texto cortado ou sobreposto? Mandar screenshot.
-4. **Modules.**
-   - Filtros, busca, ligar/desligar pelo toggle.
-   - Clicar num card abre a gaveta; mudar configurações; ⭐ favorito aparece no Dashboard.
-5. **\` (crase): palette.**
-   - Digitar "perf" e Enter: o relatório é salvo em `config/phantom/reports/`.
-   - Tab marca um comando como favorito.
-6. **H: editor de HUD.**
-   - Arrastar os painéis; o snapping nas bordas e no centro funciona.
-   - Done, sair e entrar: as posições se mantêm.
-7. **World.** "Add here" cria um waypoint; a lista no HUD mostra a seta e a distância corretas ao girar.
-8. **Performance.** Ligar o módulo Frame-time Graph; a página mostra a tabela de custo por módulo.
-9. **Entity Observer.**
-   - Ligar o módulo; animais e monstros visíveis aparecem com distância e vida.
-   - Atrás de uma parede, somem.
-10. **Advantage em singleplayer.**
-    - Ligar Authorized Flight; dois toques no pulo para voar. Desligar: o voo some.
-    - Auto Tool troca para a picareta ao minerar pedra.
-11. **Advantage no Aternos sem o Companion.** Os módulos aparecem como "Locked" e não ligam, que é o esperado.
-12. **Companion.**
-    - Instalar o jar + Fabric API no servidor (software Fabric).
-    - Em `phantom-companion.json`, pôr `"phantom.movement.flight": {"allow": "ops"}` e rodar `/phantom reload`.
-    - Entrar como op: aparece o toast "Server authorization"; o Authorized Flight liga e você voa.
-    - Mudar a regra para `none` e rodar `/phantom reload`: o voo é removido e o módulo desliga.
-13. **Settings.** Ligar High contrast e trocar Colour vision: as cores da UI e do HUD mudam.
-14. **Automation.**
-    - "+ Example from spec" e depois entrar no criativo: o perfil "building" é ativado, com toast.
-    - Criar um workflow novo com Save e testar Run.
-15. **Profiles.**
-    - Criar "build"; mudar algo; voltar para "default": tudo restaurado.
-    - Adicionar uma regra para o mundo atual.
+`.github/workflows/ingame-test.yml` roda o Minecraft 26.4 real com o PHANTOM a cada push. Ele cria um mundo, passa por todas as telas e publica screenshots no branch `phantom-screens`. Localmente (Linux com Xvfb): `./gradlew runProductionClientGameTest`.
+
+## Checklist no jogo real (o que o CI não cobre)
+
+1. **Cliques na UI:** toggles, sliders, gaveta de configurações, favoritos, arrastar no editor de HUD (tecla H).
+2. **Mapa:** em World > Map, arrastar, dar scroll e clicar com o botão direito para criar um waypoint.
+3. **Zoom:** segurar C, dar scroll enquanto segura, soltar.
+4. **Building Suite:** na palette, "Set corner 1" e "Set corner 2" olhando para blocos, depois "Count blocks in selection".
+5. **Inventory Sort** (em singleplayer liga direto): abrir um baú bagunçado e clicar em Sort.
+6. **Auto Fish:** ligar, pescar em água aberta, conferir se puxa e relança.
+7. **Path Recorder:** "Start recording", andar, "Stop recording and export"; o JSON fica em `config/phantom/replays/`.
+8. **Companion num servidor Fabric:** liberar `phantom.movement.flight` para ops e testar o voo (ver `docs/SERVER_COMPANION.md`).
+9. **GPU real:** abrir a página Performance; a linha `hud world.minimap.map` mostra o custo do minimap.
 
 ## Estrutura
 
 ```
 src/main/java/dev/phantom/core/      núcleo sem Minecraft (event, service, module, permission, setting, config, ui, util)
 src/main/java/dev/phantom/modules/   estado e configurações dos módulos
-src/client/java/dev/phantom/client/  entrypoint, HUD e ClickGUI (Minecraft/Fabric)
+src/client/java/dev/phantom/client/  entrypoint, HUD, telas, mixins, teste no jogo (Minecraft/Fabric)
+examples/session-timer-extension/   extensão de exemplo
 src/test/java/                       testes JUnit do núcleo
 verification/core-harness/           build que testa o núcleo sem Minecraft
 docs/                                viabilidade, verificação de API, checklist

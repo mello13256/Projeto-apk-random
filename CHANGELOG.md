@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.5.0-beta] — 2026-12-11
+
+### Adicionado
+- **Teste dentro do jogo no CI:**
+  - o Minecraft 26.4 real roda com o PHANTOM (Fabric client gametest, Xvfb, Vulkan por software)
+  - abre um mundo, passa por todas as telas e tira screenshots, publicadas no branch `phantom-screens`
+- **Minimap e mapa do mundo:**
+  - feitos só com os chunks que o cliente carregou; ficam salvos por mundo e dimensão
+  - minimap redondo ou quadrado, com rotação opcional, waypoints na borda e coordenadas
+  - página World > Map: arrastar move, scroll dá zoom, botão direito cria waypoint; troca de dimensão
+  - modo caverna no Nether
+- **Waypoints no mundo 3D:** nome e distância, visíveis de longe.
+- **Building Suite:**
+  - seleção com dois cantos (pela palette), caixa e medidas desenhadas no mundo
+  - volume e diagonal
+  - contagem de blocos com lista de materiais em stacks
+- **Chunk Diagnostics:** chunks mais pesados por perto (entidades e block entities) e bordas do chunk atual.
+- **Camera Studio:** zoom segurando C, scroll muda o zoom, mouse suave enquanto o zoom está ativo; comandos de câmera cinemática e perspectiva.
+- **Combat Lab:** CPS, combo, reach de cada golpe, precisão, DPS, dano causado e recebido. Só estatística, nunca age por você.
+- **Auto Fish** (capability `phantom.utility.auto_fish`): puxa quando o peixe morde, relança e para antes de a vara quebrar.
+- **Path Recorder** (Replay Studio):
+  - grava a rota, as mortes e as trocas de dimensão
+  - mostra o trajeto no mapa e um rastro no mundo
+  - exporta em JSON
+- **Inventory Sort** (capability `phantom.inventory.sort`): botão Sort em baús e no inventário.
+- **Busca de inventário também no tooltip:** encantamentos, efeitos e lore.
+- **Extensão de exemplo** (`examples/session-timer-extension`), compilada e testada junto com o núcleo.
+
+### Corrigido
+- **Crash ao abrir um mundo singleplayer:** o 26.4 recusa permissão de comando escrita como lambda. O `/phantom` agora usa o Fabric Permission API, nó `phantom:command/admin`. Encontrado pelo teste no jogo.
+- **HUD não aparecia no jogo:** a fonte era lida antes de o jogo carregar.
+- **Elementos no mundo não apareciam:** agora são desenhados no coletor de gizmos do frame.
+
 ## [0.4.0-alpha] — 2026-12-11
 
 ### Adicionado

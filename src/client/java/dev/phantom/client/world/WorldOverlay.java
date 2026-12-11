@@ -82,7 +82,9 @@ public final class WorldOverlay {
 			Vec3 at = distance > LABEL_RANGE ? eye.add(target.subtract(eye).normalize().scale(LABEL_RANGE)) : target;
 			int color = 0xFF000000 | w.color();
 			String label = w.name() + String.format(Locale.ROOT, distance < 1000 ? "  %.0fm" : "  %.1fkm", distance < 1000 ? distance : distance / 1000);
-			Gizmos.billboardText(label, at, TextGizmo.Style.forColorAndCentered(color)).setAlwaysOnTop();
+			// Billboard text has a fixed size in the world; grow it with distance so it stays readable.
+			float scale = TextGizmo.Style.DEFAULT_SCALE * (float) Math.max(1, Math.min(distance, LABEL_RANGE) / 8);
+			Gizmos.billboardText(label, at, TextGizmo.Style.forColorAndCentered(color).withScale(scale)).setAlwaysOnTop();
 
 			if (distance <= LABEL_RANGE) {
 				Gizmos.cuboid(new BlockPos(w.x(), w.y(), w.z()), GizmoStyle.stroke(color, 2f));

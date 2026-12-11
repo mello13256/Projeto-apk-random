@@ -23,7 +23,7 @@ public final class WaypointsModule extends Module {
 
 	public final NumberSetting maxShown = addSetting(new NumberSetting("max_shown", "Waypoints shown", "How many of the nearest waypoints are listed.", 4, 1, 10, 1));
 	public final dev.phantom.core.setting.BooleanSetting inWorld = addSetting(new dev.phantom.core.setting.BooleanSetting("in_world", "Labels in the world", "Show waypoint names and distances in the 3D world, visible through terrain.", true));
-	private final HudAnchor anchor = hudAnchor("list", 0.995, 0.5);
+	private final HudAnchor anchor = hudAnchor("list", 0.995, 0.62);
 
 	public WaypointsModule() {
 		super(ModuleDescriptor.builder(ID, "Waypoints", ModuleCategory.WORLD)

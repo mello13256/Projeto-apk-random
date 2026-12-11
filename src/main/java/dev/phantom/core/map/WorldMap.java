@@ -78,6 +78,12 @@ public final class WorldMap {
 		}
 
 		Map<Long, MapTile> tiles = tiles(dimension);
+		MapTile previous = tiles.get(MapTile.key(cx, cz));
+
+		// Re-sampling an unchanged chunk must not invalidate every map view.
+		if (previous != null && java.util.Arrays.equals(previous.colors(), tile.colors()) && java.util.Arrays.equals(previous.heights(), tile.heights())) {
+			return;
+		}
 
 		if (tiles.size() >= MAX_TILES_PER_DIMENSION && !tiles.containsKey(MapTile.key(cx, cz))) {
 			evictFarthest(tiles, cx, cz);
