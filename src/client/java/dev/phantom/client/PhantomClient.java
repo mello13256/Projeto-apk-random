@@ -47,6 +47,7 @@ public final class PhantomClient implements ClientModInitializer {
 	private static dev.phantom.client.game.EntityScanner entityScanner;
 	private static dev.phantom.client.advantage.AutoToolController autoTool;
 	private static dev.phantom.client.map.MapSampler mapSampler;
+	private static dev.phantom.client.world.ChunkScanner chunkScanner;
 
 	@Override
 	public void onInitializeClient() {
@@ -57,7 +58,12 @@ public final class PhantomClient implements ClientModInitializer {
 		core.registerModule(new HudEssentialsModule());
 		core.registerModule(new NotificationsModule());
 		core.registerModule(new dev.phantom.modules.performance.PerformanceLabModule());
-		core.registerModule(new dev.phantom.modules.world.WaypointsModule());
+		var waypointsModule = new dev.phantom.modules.world.WaypointsModule();
+		core.registerModule(waypointsModule);
+		var building = new dev.phantom.modules.building.BuildingSuiteModule();
+		core.registerModule(building);
+		var chunkDiagnostics = new dev.phantom.modules.performance.ChunkDiagnosticsModule();
+		core.registerModule(chunkDiagnostics);
 		var minimap = new dev.phantom.modules.world.MinimapModule();
 		core.registerModule(minimap);
 		var observer = new dev.phantom.modules.entities.EntityObserverModule();
@@ -80,6 +86,9 @@ public final class PhantomClient implements ClientModInitializer {
 		BuiltinCommands.register(core, host);
 		dev.phantom.client.inventory.InventorySearchController.register(core, inventorySearch);
 		mapSampler = new dev.phantom.client.map.MapSampler(core.worldMap(), minimap);
+		chunkScanner = new dev.phantom.client.world.ChunkScanner(chunkDiagnostics);
+		dev.phantom.client.world.BuildingController.register(core, building);
+		dev.phantom.client.world.WorldOverlay.register(core, waypointsModule, building, chunkDiagnostics);
 		dev.phantom.client.game.CompanionClient.register(core, FabricLoader.getInstance().getModContainer(MOD_ID)
 				.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"));
 		registerKeyMappings();
@@ -106,6 +115,7 @@ public final class PhantomClient implements ClientModInitializer {
 		entityScanner.tick(client);
 		autoTool.tick(client);
 		mapSampler.tick(client);
+		chunkScanner.tick(client);
 		boolean free = client.gui.screen() == null;
 
 		while (openKey.consumeClick()) {
