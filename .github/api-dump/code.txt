@@ -1,2 +1,3 @@
-net.minecraft.client.Camera
-net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.Minecraft|startAttack|continueAttack|startUseItem
+net.minecraft.client.MouseHandler|onButton|onPress|onScroll
+net.minecraft.client.Options|hideGui|smoothCamera

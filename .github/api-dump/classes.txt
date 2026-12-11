@@ -1,5 +1,2 @@
-net.minecraft.client.KeyMapping
-net.minecraft.world.phys.Vec3
-net.minecraft.core.BlockPos$MutableBlockPos
-net.minecraft.world.level.material.FluidState
-net.minecraft.client.renderer.state.level.CameraRenderState
+net.minecraft.world.item.ItemStack
+net.minecraft.world.level.Level
