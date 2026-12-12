@@ -38,6 +38,8 @@ const bundled = fs.readdirSync(path.join(__dirname, '..', 'bundled')).filter((f)
 
   const account = { type: 'offline', name: 'PhantomCI', uuid: offlineUuid('PhantomCI'), accessToken: '0' };
   const command = buildCommand(prepared, { account, gameDir, memoryMb: 3072, env: installer.env });
+  // CI runners have no GPU: let the Vulkan backend accept Mesa's CPU renderer (lavapipe).
+  command.jvm.unshift('-Drenderpearl.vulkan.allowcpudevice=true');
   let coreStarted = false;
   const child = launch(prepared.java, command, {
     cwd: gameDir,
