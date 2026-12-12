@@ -51,9 +51,11 @@ jobs:
       - name: Install and launch the game through the launcher pipeline
         working-directory: launcher
         run: |
-          Xvfb :99 -screen 0 1280x720x24 & export DISPLAY=:99
+          cat > /tmp/run-smoke.sh <<'SH'
           ( while [ ! -f .smoke/ready ]; do sleep 2; done; import -window root ../launcher-ingame.png ) &
           node test/smoke.js .smoke
+          SH
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" bash /tmp/run-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
