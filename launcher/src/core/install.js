@@ -24,7 +24,7 @@ const ASSETS = 'https://resources.download.minecraft.net';
  */
 class Installer {
   constructor(root, { onProgress = () => {}, log = () => {} } = {}) {
-    this.root = root;
+    this.root = path.resolve(root);
     this.onProgress = onProgress;
     this.log = log;
     this.env = { os: osName(), arch: process.arch === 'x64' ? 'x86_64' : process.arch, features: {} };

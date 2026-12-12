@@ -20,10 +20,30 @@
   "build": {
     "appId": "dev.phantom.launcher",
     "productName": "PHANTOM Launcher",
-    "files": ["src/**/*", "package.json"],
-    "extraResources": [{ "from": "bundled", "to": "bundled", "filter": ["*.jar"] }],
-    "win": { "icon": "build/icon.png", "artifactName": "PHANTOM-Launcher-${version}-${arch}-${target}.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "PHANTOM Launcher" },
-    "portable": { "artifactName": "PHANTOM-Launcher-${version}-portable.exe" }
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bundled",
+        "to": "bundled",
+        "filter": [
+          "*.jar"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "PHANTOM Launcher",
+      "artifactName": "PHANTOM-Launcher-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PHANTOM-Launcher-${version}-portable.exe"
+    }
   }
 }

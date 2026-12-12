@@ -26,7 +26,7 @@ const bundled = fs.readdirSync(path.join(__dirname, '..', 'bundled')).filter((f)
     },
     log: (l) => console.log(`[installer] ${l}`),
   });
-  const gameDir = path.join(root, 'game');
+  const gameDir = path.resolve(root, 'game');
   const prepared = await installer.prepare({ gameVersion: '26.4', loaderVersion: '0.20.1', gameDir, bundledJars: bundled });
   console.log(`[smoke] installed in ${((Date.now() - started) / 1000).toFixed(1)} s, java ${prepared.java}, ${prepared.libs.length} libraries`);
   console.log(`[smoke] mods: ${fs.readdirSync(path.join(gameDir, 'mods')).join(', ')}`);
