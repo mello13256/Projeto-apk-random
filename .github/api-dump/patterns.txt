@@ -1,1 +1,7 @@
-renderpearl/backend/vulkan/VulkanBackend
+TextInput
+MouseButton
+[Ss]dl
+InputBackend
+platform/Input
+[Ii]me[A-Z]
+client/input/

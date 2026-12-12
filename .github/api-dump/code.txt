@@ -1,1 +1,6 @@
-com.mojang.renderpearl.backend.vulkan.VulkanBackend|Skipping|CPU|getProperty|getBoolean|Boolean\.|String [a-z]+|ldc
+com.mojang.blaze3d.platform.InputConstants|putstatic.*(KEY_TAB|KEY_A|KEY_RETURN|MOUSE_BUTTON)|static .*(int|boolean) [a-zA-Z]+\(|getstatic.*(Backend|backend)
+net.minecraft.client.gui.components.AbstractWidget|isValidClickButton|getstatic|invoke.*(MouseButton|isLeft|button)
+net.minecraft.client.gui.components.EditBox|[Tt]extInput|[Ii]me|setFocused|invokevirtual.*Window|invokeinterface.*(Input|Text)
+net.minecraft.client.gui.screens.Screen|[Tt]extInput|[Ii]me
+net.minecraft.client.MouseHandler|getstatic|invoke.*(button|Button)|onButton|onPress
+net.minecraft.client.KeyboardHandler|[Tt]extInput|charTyped|CharacterEvent|keyPress
