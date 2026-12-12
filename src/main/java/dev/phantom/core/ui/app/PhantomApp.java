@@ -58,6 +58,30 @@ public final class PhantomApp extends UiRoot {
 		invalidate();
 	}
 
+	/** GUI position of the module search field's centre (for the in-game input test), or null when not shown. */
+	public double[] searchFieldCenter() {
+		return children().contains(search) || modulesShowsSearch() ? new double[] {search.x() + 8, search.y() + search.height() / 2.0} : null;
+	}
+
+	private boolean modulesShowsSearch() {
+		return search.width() > 0;
+	}
+
+	public String searchText() {
+		return search.text();
+	}
+
+	/** GUI position of a sidebar tab's centre (for the in-game input test). */
+	public double[] tabCenter(AppState.Page page) {
+		for (dev.phantom.core.ui.kit.Widget w : children()) {
+			if (w instanceof IconButton b && b.page == page) {
+				return new double[] {b.x() + b.width() / 2.0, b.y() + b.height() / 2.0};
+			}
+		}
+
+		return null;
+	}
+
 	public AppState state() {
 		return state;
 	}
@@ -107,7 +131,7 @@ public final class PhantomApp extends UiRoot {
 				continue;
 			}
 
-			add(new IconButton(icon(page), page.title(), () -> navigate(page), () -> state.page == page)).bounds(panelX + 6, navY, SIDEBAR - 12, 18);
+			add(new IconButton(icon(page), page.title(), () -> navigate(page), () -> state.page == page).forPage(page)).bounds(panelX + 6, navY, SIDEBAR - 12, 18);
 			navY += 21;
 		}
 

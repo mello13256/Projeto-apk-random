@@ -75,6 +75,7 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 			context.waitTicks(30);
 
 			int shot = 3;
+			realInput(context);
 
 			for (AppState.Page page : AppState.Page.values()) {
 				context.runOnClient(mc -> PhantomClient.host().openPage(page));
@@ -138,6 +139,45 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 			perfPhase(context, "defaults", mc -> defaults.forEach(id -> PhantomClient.core().modules().enable(id)));
 			perfPhase(context, "all-on", mc -> PhantomClient.core().modules().modules().forEach(m -> PhantomClient.core().modules().enable(m.descriptor().id())));
 			context.waitTicks(5);
+		}
+	}
+
+	/**
+	 * Clicks a sidebar tab and types into the module search with real (GLFW-level) mouse and keyboard
+	 * input, the way a player does, and fails if the interface does not react.
+	 */
+	private static void realInput(ClientGameTestContext context) {
+		org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("PHANTOM-TEST");
+		context.runOnClient(mc -> PhantomClient.host().openPage(AppState.Page.DASHBOARD));
+		context.waitTicks(10);
+		double[] tab = context.computeOnClient(mc -> {
+			double scale = mc.getWindow().getScreenWidth() / (double) mc.gui.screen().width;
+			double[] c = PhantomClient.host().app().tabCenter(AppState.Page.MODULES);
+			log.info("input test: screen {} gui width {} window {} scale {} modules tab at {}", mc.gui.screen().getClass().getSimpleName(), mc.gui.screen().width,
+					mc.getWindow().getScreenWidth(), scale, c == null ? "none" : c[0] + "," + c[1]);
+			return c == null ? null : new double[] {c[0] * scale, c[1] * scale, scale};
+		});
+		context.getInput().setCursorPos(tab[0], tab[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(0);
+		context.waitTicks(5);
+		AppState.Page page = context.computeOnClient(mc -> PhantomClient.host().app().state().page);
+		log.info("input test: after clicking the Modules tab the page is {}", page);
+		context.takeScreenshot("phantom-00-input-click-tab");
+
+		double[] field = context.computeOnClient(mc -> PhantomClient.host().app().searchFieldCenter());
+		context.getInput().setCursorPos(field[0] * tab[2], field[1] * tab[2]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(0);
+		context.waitTicks(2);
+		context.getInput().typeChars("hud");
+		context.waitTicks(5);
+		String text = context.computeOnClient(mc -> PhantomClient.host().app().searchText());
+		log.info("input test: module search text after typing is '{}'", text);
+		context.takeScreenshot("phantom-00-input-typed-search");
+
+		if (page != AppState.Page.MODULES || !"hud".equals(text)) {
+			throw new AssertionError("PHANTOM interface did not react to real input: page=" + page + ", search='" + text + "'");
 		}
 	}
 

@@ -28,7 +28,7 @@ public class AppUiTest {
 	@Rule
 	public TemporaryFolder temp = new TemporaryFolder();
 
-	static final class Host implements AppHost {
+	public static final class Host implements AppHost {
 		int closes;
 		int palettes;
 		int editors;

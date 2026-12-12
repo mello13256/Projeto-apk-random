@@ -15,6 +15,12 @@ final class IconButton extends Widget {
 	private final Runnable action;
 	private final BooleanSupplier selected;
 	private BooleanSupplier badge = () -> false;
+	AppState.Page page;
+
+	IconButton forPage(AppState.Page value) {
+		page = value;
+		return this;
+	}
 
 	IconButton(String icon, String name, Runnable action, BooleanSupplier selected) {
 		this.icon = icon;

@@ -41,6 +41,11 @@ public final class ClientHost implements AppHost {
 		mc().gui.setScreen(new UiScreen("PHANTOM", root, root::onClose));
 	}
 
+	/** The main app, if it was opened (used by the in-game test). */
+	public PhantomApp app() {
+		return app;
+	}
+
 	/** Opens the main app on a given page (used by the in-game test). */
 	public void openPage(dev.phantom.core.ui.app.AppState.Page page) {
 		openMainApp();
