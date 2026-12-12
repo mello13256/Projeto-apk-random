@@ -1,5 +1,7 @@
 package dev.phantom.client.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 
@@ -148,8 +150,17 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 	 */
 	private static void realInput(ClientGameTestContext context) {
 		org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("PHANTOM-TEST");
-		context.runOnClient(mc -> PhantomClient.host().openPage(AppState.Page.DASHBOARD));
+		// Like a player at 1080p with automatic GUI scale: open with the key, then click.
+		context.getInput().resizeWindow(1920, 1080);
+		context.setScreen(() -> null);
 		context.waitTicks(10);
+		context.getInput().pressKey(InputConstants.KEY_RSHIFT);
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			PhantomClient.host().app().state().page = AppState.Page.DASHBOARD;
+			PhantomClient.host().app().invalidate();
+		});
+		context.waitTicks(5);
 		double[] tab = context.computeOnClient(mc -> {
 			double scale = mc.getWindow().getScreenWidth() / (double) mc.gui.screen().width;
 			double[] c = PhantomClient.host().app().tabCenter(AppState.Page.MODULES);
@@ -179,6 +190,9 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 		if (page != AppState.Page.MODULES || !"hud".equals(text)) {
 			throw new AssertionError("PHANTOM interface did not react to real input: page=" + page + ", search='" + text + "'");
 		}
+
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(5);
 	}
 
 	private static final org.slf4j.Logger PERF = org.slf4j.LoggerFactory.getLogger("PHANTOM-PERF");
