@@ -1,5 +1,2 @@
-net.minecraft.client.input.MouseButtonInfo
-net.minecraft.client.input.MouseButtonEvent
-net.minecraft.client.input.InputWithModifiers
-net.minecraft.client.input.KeyEvent
-net.minecraft.client.input.CharacterEvent
+com.mojang.blaze3d.platform.TextInputManager
+com.mojang.blaze3d.platform.InputConstants

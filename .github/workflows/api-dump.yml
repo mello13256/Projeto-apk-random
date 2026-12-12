@@ -39,12 +39,17 @@ jobs:
         run: |
           for c in $(grep -v '^#' .github/api-dump/classes.txt); do
             echo "=================== $c"
-            javap -protected -cp "$MC" "$c" 2>&1 | head -n 1200
+            javap -protected -constants -cp "$MC" "$c" 2>&1 | head -n 1200
           done
       - name: bytecode
         run: |
           [ -f .github/api-dump/code.txt ] || exit 0
           grep -v '^#' .github/api-dump/code.txt | while IFS='|' read -r c re; do
-            echo "=================== CODE $c"
-            javap -c -p -cp "$MC" "$c" 2>&1 | grep -nE "^  [a-z].*\\(|$re" | grep -E "$re" | head -n 400
+            echo "=================== CODE $c $re"
+            if [ "${re#@}" != "$re" ]; then
+              # "@name": print the whole bytecode of every method with that name.
+              javap -c -p -cp "$MC" "$c" 2>&1 | awk -v m="${re#@}" '/^  [a-z].*\(/ { show = index($0, " " m "(") > 0 } show' | head -n 300
+            else
+              javap -c -p -cp "$MC" "$c" 2>&1 | grep -nE "^  [a-z].*\\(|$re" | grep -E "$re" | head -n 400
+            fi
           done

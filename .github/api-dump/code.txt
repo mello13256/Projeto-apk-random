@@ -1,6 +1,8 @@
-com.mojang.blaze3d.platform.InputConstants|putstatic.*(KEY_TAB|KEY_A|KEY_RETURN|MOUSE_BUTTON)|static .*(int|boolean) [a-zA-Z]+\(|getstatic.*(Backend|backend)
-net.minecraft.client.gui.components.AbstractWidget|isValidClickButton|getstatic|invoke.*(MouseButton|isLeft|button)
-net.minecraft.client.gui.components.EditBox|[Tt]extInput|[Ii]me|setFocused|invokevirtual.*Window|invokeinterface.*(Input|Text)
-net.minecraft.client.gui.screens.Screen|[Tt]extInput|[Ii]me
-net.minecraft.client.MouseHandler|getstatic|invoke.*(button|Button)|onButton|onPress
-net.minecraft.client.KeyboardHandler|[Tt]extInput|charTyped|CharacterEvent|keyPress
+net.minecraft.client.Minecraft|@onTextInputFocusChange
+net.minecraft.client.gui.components.EditBox|@updateTextInput
+net.minecraft.client.gui.components.EditBox|@setFocused
+net.minecraft.client.input.MouseButtonInfo|@isLeftMouse
+net.minecraft.client.input.MouseButtonInfo|@isRightMouse
+net.minecraft.client.KeyboardHandler|@textInput
+net.minecraft.client.gui.screens.Screen|@removed
+net.minecraft.client.gui.screens.Screen|@setFocused
