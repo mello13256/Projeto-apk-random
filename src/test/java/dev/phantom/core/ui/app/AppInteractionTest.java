@@ -71,6 +71,7 @@ public class AppInteractionTest {
 		assertTrue(app.click(sx, sy, 0));
 		app.release(sx, sy, 0);
 		app.frame(canvas, sx, sy, t += 16_000_000);
+		assertTrue("focused search field asks the host for text input", app.ui().focused() != null && app.ui().focused().acceptsText());
 		assertTrue("typing reaches the search field", app.type("h"));
 		app.frame(canvas, sx, sy, t += 16_000_000);
 		assertTrue("second character still reaches it after the rebuild", app.type("u"));

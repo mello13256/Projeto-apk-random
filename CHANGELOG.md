@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.5-beta] — 2026-12-12
+
+### Corrigido
+- **Cliques e digitação na interface do PHANTOM não funcionavam.** O Minecraft 26.4 lê mouse e teclado pelo SDL, e isso causava dois problemas:
+  - o botão esquerdo chega como `1` (antes era `0`), então abas, botões e toggles ignoravam o clique. Agora o botão é lido com `isLeftMouse()` / `isRightMouse()` / `isMiddleMouse()`.
+  - os caracteres só chegam enquanto o *text input* está ligado. As caixas de texto do PHANTOM (pesquisa de módulos e pesquisa no inventário) agora o ligam ao receber o foco e o desligam ao perdê-lo, como faz a `EditBox` do jogo.
+- O teste no jogo usava o botão `0` e por isso passava sem detectar o problema. Agora usa `MOUSE_BUTTON_LEFT` e confirma que o text input foi ligado.
+
 ## [0.5.3-beta] — 2026-12-11
 
 ### Mudado

@@ -145,8 +145,9 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Clicks a sidebar tab and types into the module search with real (GLFW-level) mouse and keyboard
-	 * input, the way a player does, and fails if the interface does not react.
+	 * Clicks a sidebar tab and types into the module search with window-level mouse and keyboard input, the way a
+	 * player does, and fails if the interface does not react. 26.4 numbers mouse buttons the SDL way (left = 1), and
+	 * characters only arrive while text input is on, so both are checked.
 	 */
 	private static void realInput(ClientGameTestContext context) {
 		org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("PHANTOM-TEST");
@@ -170,7 +171,7 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(tab[0], tab[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(5);
 		AppState.Page page = context.computeOnClient(mc -> PhantomClient.host().app().state().page);
 		log.info("input test: after clicking the Modules tab the page is {}", page);
@@ -179,16 +180,18 @@ public final class PhantomClientGameTest implements FabricClientGameTest {
 		double[] field = context.computeOnClient(mc -> PhantomClient.host().app().searchFieldCenter());
 		context.getInput().setCursorPos(field[0] * tab[2], field[1] * tab[2]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
+		boolean textInput = context.computeOnClient(mc -> mc.gui.screen() instanceof dev.phantom.client.ui.UiScreen ui && ui.textInputActive());
+		log.info("input test: text input active after clicking the search field: {}", textInput);
 		context.getInput().typeChars("hud");
 		context.waitTicks(5);
 		String text = context.computeOnClient(mc -> PhantomClient.host().app().searchText());
 		log.info("input test: module search text after typing is '{}'", text);
 		context.takeScreenshot("phantom-00-input-typed-search");
 
-		if (page != AppState.Page.MODULES || !"hud".equals(text)) {
-			throw new AssertionError("PHANTOM interface did not react to real input: page=" + page + ", search='" + text + "'");
+		if (page != AppState.Page.MODULES || !"hud".equals(text) || !textInput) {
+			throw new AssertionError("PHANTOM interface did not react to real input: page=" + page + ", search='" + text + "', textInput=" + textInput);
 		}
 
 		context.getInput().resizeWindow(854, 480);

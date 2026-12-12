@@ -104,6 +104,14 @@ public abstract class Widget {
 		return focused;
 	}
 
+	/**
+	 * Whether this widget takes typed text while focused. Hosts use it to switch the platform's text input on
+	 * (Minecraft 26.4 only delivers characters to a screen while text input is active).
+	 */
+	public boolean acceptsText() {
+		return false;
+	}
+
 	void setFocused(boolean focused) {
 		this.focused = focused;
 	}

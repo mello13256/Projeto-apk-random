@@ -22,6 +22,7 @@ public final class UiScreen extends Screen {
 	private final UiRoot root;
 	private final Runnable onRemoved;
 	private final GuiCanvas canvas;
+	private boolean textInput;
 
 	public UiScreen(String title, UiRoot root, Runnable onRemoved) {
 		super(Component.literal(title));
@@ -48,8 +49,8 @@ public final class UiScreen extends Screen {
 	private void diagnose(String what) {
 		if (diagnosticsLeft > 0) {
 			diagnosticsLeft--;
-			INPUT_LOG.info("{} | screen {}x{} root {}x{} focus {}", what, width, height, root.layoutWidth(), root.layoutHeight(),
-					root.ui().focused() == null ? "none" : root.ui().focused().getClass().getSimpleName());
+			INPUT_LOG.info("{} | screen {}x{} root {}x{} focus {} textInput {}", what, width, height, root.layoutWidth(), root.layoutHeight(),
+					root.ui().focused() == null ? "none" : root.ui().focused().getClass().getSimpleName(), textInput);
 		}
 	}
 
@@ -59,7 +60,8 @@ public final class UiScreen extends Screen {
 		RuntimeException failure = null;
 
 		try {
-			handled = root.click(event.x(), event.y(), event.button());
+			handled = root.click(event.x(), event.y(), ClientInput.coreButton(event.buttonInfo()));
+			syncTextInput();
 		} catch (RuntimeException e) {
 			failure = e;
 		}
@@ -76,12 +78,12 @@ public final class UiScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		return root.release(event.x(), event.y(), event.button()) || super.mouseReleased(event);
+		return root.release(event.x(), event.y(), ClientInput.coreButton(event.buttonInfo())) || super.mouseReleased(event);
 	}
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		return root.drag(event.x(), event.y(), event.button(), dx, dy) || super.mouseDragged(event, dx, dy);
+		return root.drag(event.x(), event.y(), ClientInput.coreButton(event.buttonInfo()), dx, dy) || super.mouseDragged(event, dx, dy);
 	}
 
 	@Override
@@ -93,6 +95,7 @@ public final class UiScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		// The UI gets the key first (e.g. Esc closes a drawer); otherwise vanilla handles it (Esc closes the screen).
 		boolean handled = root.key(map(event));
+		syncTextInput();
 		diagnose("key " + event.key() + " handled=" + handled);
 		return handled || super.keyPressed(event);
 	}
@@ -105,9 +108,40 @@ public final class UiScreen extends Screen {
 	}
 
 	@Override
+	public void tick() {
+		super.tick();
+		// Focus can also move without input (page switch, rebuild): keep text input in step.
+		syncTextInput();
+	}
+
+	@Override
 	public void removed() {
+		if (textInput) {
+			textInput = false;
+			Minecraft.getInstance().onTextInputFocusChange(this, false);
+		}
+
 		onRemoved.run();
 		super.removed();
+	}
+
+	/** Whether this screen currently asked Minecraft for text input (for tests and diagnostics). */
+	public boolean textInputActive() {
+		return textInput;
+	}
+
+	/**
+	 * Minecraft 26.4 (SDL) only sends typed characters while text input is on, which vanilla's EditBox
+	 * requests through {@link Minecraft#onTextInputFocusChange}. PHANTOM's own text fields do the same.
+	 */
+	private void syncTextInput() {
+		var focused = root.ui().focused();
+		boolean want = focused != null && focused.acceptsText();
+
+		if (want != textInput) {
+			textInput = want;
+			Minecraft.getInstance().onTextInputFocusChange(this, want);
+		}
 	}
 
 	public static KeyInput map(KeyEvent event) {

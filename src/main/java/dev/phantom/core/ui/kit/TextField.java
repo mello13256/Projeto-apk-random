@@ -98,6 +98,11 @@ public class TextField extends Widget {
 	}
 
 	@Override
+	public boolean acceptsText() {
+		return true;
+	}
+
+	@Override
 	public boolean charTyped(String typed, UiContext ui) {
 		StringBuilder filtered = new StringBuilder();
 		typed.codePoints().filter(cp -> cp >= 32 && cp != 127).forEach(filtered::appendCodePoint);

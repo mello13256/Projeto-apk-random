@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 
+import dev.phantom.client.ui.ClientInput;
 import dev.phantom.client.ui.GuiCanvas;
 import dev.phantom.client.ui.UiScreen;
 import dev.phantom.core.PhantomCore;
@@ -98,7 +99,23 @@ public final class InventorySearchController {
 			}
 		});
 
-		ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> !module.isEnabled() || !overlay.mouseClicked(event.x(), event.y(), event.button()));
+		// Minecraft 26.4 only delivers typed characters while text input is on (see UiScreen.syncTextInput).
+		boolean[] textInput = {false};
+		Runnable syncTextInput = () -> {
+			boolean want = module.isEnabled() && overlay.focused();
+
+			if (want != textInput[0]) {
+				textInput[0] = want;
+				client.textInputManager().onTextInputFocusChange(overlay, want);
+			}
+		};
+		ScreenEvents.afterTick(screen).register(s -> syncTextInput.run());
+
+		ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
+			boolean consumed = module.isEnabled() && overlay.mouseClicked(event.x(), event.y(), ClientInput.coreButton(event.buttonInfo()));
+			syncTextInput.run();
+			return !consumed;
+		});
 
 		ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
 			if (!module.isEnabled()) {
@@ -107,15 +124,25 @@ public final class InventorySearchController {
 
 			if (!overlay.focused() && event.key() == InputConstants.KEY_F && event.hasControlDown()) {
 				overlay.focus();
+				syncTextInput.run();
 				return false;
 			}
 
-			return !overlay.keyPressed(UiScreen.map(event));
+			boolean consumed = overlay.keyPressed(UiScreen.map(event));
+			syncTextInput.run();
+			return !consumed;
 		});
 
 		ScreenKeyboardEvents.allowCharType(screen).register((s, event) -> !module.isEnabled() || !overlay.charTyped(event.codepointAsString()));
 
-		ScreenEvents.remove(screen).register(s -> module.rememberQuery(overlay.text()));
+		ScreenEvents.remove(screen).register(s -> {
+			module.rememberQuery(overlay.text());
+
+			if (textInput[0]) {
+				textInput[0] = false;
+				client.textInputManager().onTextInputFocusChange(overlay, false);
+			}
+		});
 	}
 
 	static boolean isContainer(Screen screen) {
