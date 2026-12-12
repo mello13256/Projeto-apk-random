@@ -41,9 +41,37 @@ public final class UiScreen extends Screen {
 		root.frame(canvas.bind(graphics), graphics.mouseX(), graphics.mouseY(), System.nanoTime());
 	}
 
+	/** The first input events of each session are logged, to diagnose interfaces that do not react on some machines. */
+	private static int diagnosticsLeft = 40;
+	private static final org.slf4j.Logger INPUT_LOG = org.slf4j.LoggerFactory.getLogger("PHANTOM input");
+
+	private void diagnose(String what) {
+		if (diagnosticsLeft > 0) {
+			diagnosticsLeft--;
+			INPUT_LOG.info("{} | screen {}x{} root {}x{} focus {}", what, width, height, root.layoutWidth(), root.layoutHeight(),
+					root.ui().focused() == null ? "none" : root.ui().focused().getClass().getSimpleName());
+		}
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		return root.click(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+		boolean handled = false;
+		RuntimeException failure = null;
+
+		try {
+			handled = root.click(event.x(), event.y(), event.button());
+		} catch (RuntimeException e) {
+			failure = e;
+		}
+
+		diagnose(String.format(java.util.Locale.ROOT, "click x=%.1f y=%.1f button=%d handled=%s under=%s%s", event.x(), event.y(), event.button(), handled,
+				root.pathAt(event.x(), event.y()), failure == null ? "" : " FAILED " + failure));
+
+		if (failure != null) {
+			throw failure;
+		}
+
+		return handled || super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
@@ -64,12 +92,16 @@ public final class UiScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// The UI gets the key first (e.g. Esc closes a drawer); otherwise vanilla handles it (Esc closes the screen).
-		return root.key(map(event)) || super.keyPressed(event);
+		boolean handled = root.key(map(event));
+		diagnose("key " + event.key() + " handled=" + handled);
+		return handled || super.keyPressed(event);
 	}
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		return root.type(event.codepointAsString()) || super.charTyped(event);
+		boolean handled = root.type(event.codepointAsString());
+		diagnose("char '" + event.codepointAsString() + "' handled=" + handled);
+		return handled || super.charTyped(event);
 	}
 
 	@Override

@@ -125,6 +125,44 @@ public abstract class UiRoot extends Container {
 		return mouseClicked(mx, my, button, ui);
 	}
 
+	/** Names of the widgets under a point, outermost first (input diagnostics). */
+	public String pathAt(double mx, double my) {
+		StringBuilder out = new StringBuilder(getClass().getSimpleName());
+		Widget current = this;
+
+		while (current instanceof Container c) {
+			Widget hit = null;
+
+			for (int i = c.children().size() - 1; i >= 0; i--) {
+				Widget child = c.children().get(i);
+
+				if (child.contains(mx, my)) {
+					hit = child;
+					break;
+				}
+			}
+
+			if (hit == null) {
+				break;
+			}
+
+			String name = hit.getClass().getSimpleName();
+			out.append(" > ").append(name.isEmpty() ? hit.getClass().getName().replaceAll(".*\\.", "") : name)
+					.append('[').append(hit.x()).append(',').append(hit.y()).append(' ').append(hit.width()).append('x').append(hit.height()).append(']');
+			current = hit;
+		}
+
+		return out.toString();
+	}
+
+	public int layoutWidth() {
+		return lastWidth;
+	}
+
+	public int layoutHeight() {
+		return lastHeight;
+	}
+
 	public boolean release(double mx, double my, int button) {
 		return mouseReleased(mx, my, button, ui);
 	}
