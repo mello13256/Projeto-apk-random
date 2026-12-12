@@ -1,0 +1,29 @@
+{
+  "name": "phantom-launcher",
+  "productName": "PHANTOM Launcher",
+  "version": "0.1.0",
+  "description": "Launcher for Minecraft 26.4 with Fabric and the PHANTOM client.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js",
+    "dist:win": "electron-builder --win portable nsis --publish never"
+  },
+  "dependencies": {
+    "adm-zip": "0.6.1"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.phantom.launcher",
+    "productName": "PHANTOM Launcher",
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [{ "from": "bundled", "to": "bundled", "filter": ["*.jar"] }],
+    "win": { "icon": "build/icon.png", "artifactName": "PHANTOM-Launcher-${version}-${arch}-${target}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "PHANTOM Launcher" },
+    "portable": { "artifactName": "PHANTOM-Launcher-${version}-portable.exe" }
+  }
+}
